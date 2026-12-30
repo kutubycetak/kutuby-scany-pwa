@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B1120">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>Kutuby Scany — Turbo AI Book Scanner & Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+
+    <!-- Font (Latin & Arab / Complex) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* === DESIGN TOKEN LOCK === */
+        :root {
+            --bg-app: #0B1120;
+            --bg-surface: #111827;
+            --bg-elevated: #1E293B;
+            --border-subtle: #1F2937;
+            --border-strong: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-emerald: #10B981;
+            --accent-orange: #F97316;
+            --z-header: 20;
+            --z-overlay: 40;
+            --z-modal: 60;
+            --z-toast: 80;
+        }
+
+        [data-theme="light"] {
+            --bg-app: #F1F5F9;
+            --bg-surface: #FFFFFF;
+            --bg-elevated: #E2E8F0;
+            --border-subtle: #CBD5E1;
+            --border-strong: #94A3B8;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-app { background-color: var(--bg-app); }
+        .bg-surface { background-color: var(--bg-surface); }
+        .bg-elevated { background-color: var(--bg-elevated); }
+        .border-theme { border-color: var(--border-subtle); }
+        .text-sec { color: var(--text-secondary); }
+
+        .source-font { line-height: 1.75; font-size: 15px; }
+        .font-ara { font-family: 'Amiri', serif; line-height: 2.2; font-size: 19px; direction: rtl; text-align: right; }
+        .font-eng, .font-ind { font-family: 'Lora', serif; }
+        .font-jpn { font-family: 'Noto Sans JP', sans-serif; }
+
+        /* === RULER (PENGGARIS CM) === */
+        .paper-ruler {
+            width: 100%;
+            height: 22px;
+            background: #F1F5F9;
+            border: 1px solid #94A3B8;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            background-image: repeating-linear-gradient(
+                to right,
+                #475569 0, #475569 1px, transparent 1px, transparent 1cm
+            );
+            background-size: 1cm 10px;
+            background-repeat: repeat-x;
+            background-position: bottom left;
+            transition: max-width 0.2s ease;
+        }
+        .paper-ruler.paper-saku { max-width: 105mm; }
+        .paper-ruler.paper-a5   { max-width: 148mm; }
+        .paper-ruler.paper-b5   { max-width: 176mm; }
+        .paper-ruler.paper-a4   { max-width: 210mm; }
+        .ruler-labels {
+            display: flex;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 8px;
+            color: #334155;
+            line-height: 11px;
+            padding-top: 1px;
+        }
+        .ruler-labels span {
+            width: 1cm;
+            flex-shrink: 0;
+            text-align: left;
+            padding-left: 2px;
+        }
+
+        /* === DOKUMEN SIAP CETAK === */
+        .document-editor {
+            font-family: 'Lora', Georgia, serif;
+            font-size: 10.5pt;
+            line-height: 1.65;
+            color: #000000;
+            text-align: justify;
+            padding: 14mm;
+            background: #FFFFFF;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+            min-height: 210mm;
+            width: 100%;
+            outline: none;
+            border-radius: 0 0 4px 4px;
+            transition: max-width 0.2s ease;
+        }
+        .document-editor.paper-saku { max-width: 105mm; }
+        .document-editor.paper-a5   { max-width: 148mm; }
+        .document-editor.paper-b5   { max-width: 176mm; }
+        .document-editor.paper-a4   { max-width: 210mm; }
+
+        .doc-title {
+            font-weight: 700;
+            font-size: 15.5pt;
+            line-height: 1.3;
+            margin: 0 0 1rem 0;
+            text-align: center;
+            text-transform: uppercase;
+            border-bottom: 2px solid currentColor;
+            padding-bottom: 8px;
+            page-break-after: avoid;
+        }
+        .doc-heading, .document-editor h3 {
+            font-weight: 700;
+            font-size: 12.5pt;
+            line-height: 1.35;
+            margin: 1.35rem 0 0.55rem 0;
+            border-bottom: 1px solid currentColor;
+            padding-bottom: 3px;
+            page-break-after: avoid;
+        }
+        .doc-subheading, .doc-subtitle, .document-editor h4 {
+            font-weight: 700;
+            font-size: 11pt;
+            line-height: 1.4;
+            margin: 1rem 0 0.4rem 0;
+            page-break-after: avoid;
+        }
+        .doc-p, .document-editor p {
+            margin: 0 0 0.75rem 0;
+            text-indent: 0.75cm;
+        }
+        .doc-p-noindent { margin: 0 0 0.75rem 0; text-indent: 0 !important; }
+        .doc-list, .document-editor ul, .document-editor ol { margin: 0.4rem 0 0.85rem 1.4rem; padding-left: 0.4rem; }
+        .document-editor ul { list-style-type: disc; }
+        .document-editor ol { list-style-type: decimal; }
+        .document-editor li { margin-bottom: 0.3rem; line-height: 1.55; }
+
+        .doc-quote {
+            margin: 0.9rem 0.25rem;
+            padding: 0.8rem 1rem;
+            border-left: 3px solid #000000;
+            background-color: #F8FAFC;
+            page-break-inside: avoid;
+        }
+        .doc-quote.islamic { border-left: none; border-right: 3px solid #10B981; }
+        .quote-source-text {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.35rem;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #64748B;
+        }
+        .quote-source-text.ara {
+            font-family: 'Amiri', serif;
+            text-align: right;
+            direction: rtl;
+            font-size: 16.5pt;
+            line-height: 2.1;
+        }
+        .quote-translation { font-size: 10.2pt; text-align: justify; display: block; margin-top: 4px; }
+
+        .doc-bilingual-block {
+            margin: 0.9rem 0;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            background-color: #FFFFFF;
+            page-break-inside: avoid;
+        }
+        .doc-bilingual-src {
+            display: block;
+            font-weight: 600;
+            padding-bottom: 0.45rem;
+            margin-bottom: 0.45rem;
+            border-bottom: 1px dashed #94A3B8;
+        }
+        .doc-bilingual-src.ara { font-family: 'Amiri', serif; font-size: 16pt; line-height: 2.1; direction: rtl; text-align: right; }
+        .doc-bilingual-src.lat { font-size: 10.5pt; line-height: 1.55; text-align: justify; font-style: italic; }
+        .doc-bilingual-trans { display: block; text-align: justify; line-height: 1.6; }
+        .doc-bilingual-table { width: 100%; border-collapse: collapse; margin: 0.85rem 0; page-break-inside: auto; }
+        .doc-bilingual-table th, .doc-bilingual-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: top; width: 50%; }
+        .doc-bilingual-table th { background-color: #F1F5F9; font-weight: 700; font-size: 9.5pt; text-align: center; }
+        .doc-bilingual-table td.ara { font-family: 'Amiri', serif; font-size: 15pt; line-height: 2.0; direction: rtl; text-align: right; }
+        .doc-page-marker {
+            font-size: 8.5pt;
+            color: #475569;
+            text-align: center;
+            margin: 0.8rem 0 0.4rem 0;
+            border-top: 1px dashed #CBD5E1;
+            padding-top: 4px;
+            font-family: 'Inter', sans-serif;
+            text-indent: 0;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 17, 32, 0.92);
+            z-index: var(--z-overlay);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .laser-line {
+            width: 100%;
+            height: 2px;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 12px var(--accent-emerald);
+            animation: scanMove 1.1s infinite ease-in-out;
+            margin-bottom: 14px;
+        }
+        @keyframes scanMove {
+            0%, 100% { width: 15%; opacity: 0.2; }
+            50% { width: 100%; opacity: 1; }
+        }
+
+        .edit-tool-btn {
+            padding: 3px 7px;
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        .edit-tool-btn:hover { opacity: 0.8; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+        @media (max-width: 767px) {
+            .mobile-hidden { display: none !important; }
+            .document-editor { min-height: 60vh; }
+            .doc-p, .document-editor p { text-indent: 0.4cm; }
+        }
+
+        @media print {
+            body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            main, #panelResult, #paperWrapper {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: #FFFFFF !important;
+                padding: 0 !important;
+            }
+            .document-editor { box-shadow: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; min-height: auto !important; }
+            .doc-quote, .doc-bilingual-block { background: #FFFFFF !important; border-color: #000000 !important; }
+            .doc-bilingual-table th { background: #F1F5F9 !important; }
+            .doc-page-marker { color: #000000 !important; border-top-color: #000000 !important; }
+        }
+    </style>
+    <style id="dynamicPageStyle">@page { size: A5 portrait; margin: 14mm 14mm 14mm 14mm; }</style>
+</head>
+<body class="flex flex-col min-h-screen md:h-screen md:overflow-hidden">
+
+    <header class="no-print bg-surface border-b border-theme sticky top-0 shrink-0 px-3 py-2.5" style="z-index: var(--z-header);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color: #10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm md:text-base leading-tight tracking-tight">Kutuby Scany</h1>
+                    <p class="text-[11px] text-sec leading-tight">Model aktif: <span id="activeModelBadge" class="font-semibold" style="color: #10B981;">gemini-2.5-flash</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button id="btnInstallPwa" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-white transition" style="background: #10B981;">Install App</button>
+                <button onclick="openHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-elevated hover:opacity-90 border border-theme text-xs font-medium flex items-center gap-1.5 transition" title="Riwayat Hasil Scan">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" style="color: #F97316;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                    <span class="hidden sm:inline">Riwayat</span>
+                    <span id="historyBadge" class="px-1.5 rounded-full text-[10px] font-bold" style="background: rgba(249, 115, 22, 0.18); color: #F97316;">0</span>
+                </button>
+                <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-elevated hover:opacity-90 border border-theme text-xs font-medium flex items-center gap-1 transition" title="Pengaturan API Key & Model Gemini">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-sec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span class="hidden sm:inline">API & Model</span>
+                </button>
+                <button onclick="toggleTheme()" class="p-1.5 rounded-lg bg-elevated hover:opacity-90 border border-theme transition" title="Ganti Tema Gelap / Terang">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center gap-2 bg-app/60 p-2 rounded-lg border border-theme">
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <label class="cursor-pointer bg-elevated hover:opacity-90 border border-theme px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition flex-1 sm:flex-none justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" style="color: #F97316;" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+                    <span>PDF</span>
+                    <input type="file" id="pdfInput" accept=".pdf" class="hidden" />
+                </label>
+
+                <label class="cursor-pointer bg-elevated hover:opacity-90 border border-theme px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition flex-1 sm:flex-none justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" style="color: #10B981;" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+                    <span>Kamera / Foto</span>
+                    <input type="file" id="camInput" accept="image/*" class="hidden" />
+                </label>
+
+                <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface border border-theme text-xs">
+                    <span id="fileNameDisplay" class="truncate max-w-[68px] text-sec">Belum ada</span>
+                    <span class="text-sec">|</span>
+                    <span class="text-sec">Hal:</span>
+                    <input type="text" id="pageInput" class="w-12 bg-transparent text-center font-semibold focus:outline-none" placeholder="-" disabled title="Contoh: 1-5 atau 1,3,5">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto flex-wrap">
+                <select id="langSource" onchange="updateSourceFont()" class="bg-surface text-xs px-2 py-1.5 rounded-md border border-theme focus:outline-none" title="Bahasa Sumber">
+                    <option value="ara">Arab</option>
+                    <option value="eng" selected>Inggris</option>
+                    <option value="ind">Indonesia</option>
+                    <option value="jpn">Jepang</option>
+                </select>
+                <select id="arabicMode" class="hidden bg-surface text-xs px-2 py-1.5 rounded-md border border-theme focus:outline-none" title="Mode Harakat Scan Arab">
+                    <option value="keep">Harakat Asli</option>
+                    <option value="gundul">Gundul (No Harakat)</option>
+                    <option value="punct">Rapikan Tanda Baca</option>
+                </select>
+                <span class="text-sec text-xs">→</span>
+                <select id="langTarget" class="bg-surface text-xs px-2 py-1.5 rounded-md border border-theme focus:outline-none flex-1 sm:flex-none" title="Target Format">
+                    <option value="Original">★ Format Asli</option>
+                    <option value="Indonesian (Formal/Baku)" selected>Indonesia</option>
+                    <option value="Javanese (Krama Inggil)">Jawa (Krama)</option>
+                    <option value="Javanese (Ngoko)">Jawa (Ngoko)</option>
+                    <option value="Sundanese (Lemes)">Sunda (Halus)</option>
+                    <option value="English (Academic)">Inggris</option>
+                    <option value="Arabic (Fusha/Formal)">Arab</option>
+                </select>
+                <button id="btnScan" onclick="performOCR()" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-white transition opacity-50 cursor-not-allowed whitespace-nowrap" style="background: #10B981;" disabled>
+                    SCAN
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-2 grid grid-cols-2 gap-1.5 md:hidden">
+            <button id="tabBtnSource" onclick="switchMobileTab('source')" class="py-1.5 rounded-md text-xs font-semibold border transition" style="background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;">1. Sumber OCR</button>
+            <button id="tabBtnResult" onclick="switchMobileTab('result')" class="py-1.5 rounded-md text-xs font-semibold border border-theme bg-elevated text-sec transition">2. Hasil & Cetak</button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col md:flex-row relative md:overflow-hidden">
+        <section id="panelSource" class="no-print w-full md:w-[42%] flex flex-col bg-surface md:border-r border-theme relative min-h-[70vh] md:min-h-0">
+            <div class="px-3.5 py-2 border-b border-theme flex items-center justify-between text-xs bg-app/40">
+                <span class="font-semibold tracking-wide text-sec">TEKS HASIL SCAN (VERBATIM)</span>
+                <div class="flex items-center gap-2">
+                    <button id="btnEditImage" onclick="openImagePrepModal()" class="hidden text-[11px] font-semibold hover:underline" style="color: #10B981;">Olah Foto</button>
+                    <span id="ocrIndicator" class="font-semibold" style="color: #F97316;">Menunggu file</span>
+                </div>
+            </div>
+
+            <div class="relative flex-1 flex flex-col">
+                <div id="ocrProgress" class="scan-overlay hidden">
+                    <div class="w-4/5 max-w-xs text-center">
+                        <div class="laser-line"></div>
+                        <p id="loadingTitle" class="font-bold text-white text-sm mb-1">Memindai...</p>
+                        <p id="ocrStatusText" class="text-xs text-slate-300">Menyiapkan halaman...</p>
+                        <div class="w-full bg-slate-700 rounded-full h-1.5 mt-3 overflow-hidden">
+                            <div id="ocrProgressBar" class="h-1.5 rounded-full transition-all duration-300" style="width: 0%; background: #10B981;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <textarea id="sourceArea"
+                    class="flex-1 p-4 resize-none outline-none source-font bg-transparent border-none text-sm md:text-base"
+                    placeholder="Unggah PDF atau foto halaman buku lalu tekan SCAN, atau tempel teks mentah langsung di sini..."
+                    oninput="saveDraft()"></textarea>
+
+                <div class="p-3 border-t border-theme bg-app/50 space-y-2.5">
+                    <div>
+                        <label for="customInstructions" class="block text-[11px] font-semibold text-sec mb-1">Instruksi Editor Tambahan (Opsional)</label>
+                        <input id="customInstructions" type="text"
+                            class="w-full text-xs px-3 py-2 rounded-md border border-theme bg-surface focus:outline-none focus:border-emerald-500"
+                            placeholder="Contoh: Pertahankan istilah Arab, buat daftar poin bernomor..." oninput="saveDraft()">
+                    </div>
+
+                    <div>
+                        <span class="block text-[11px] font-semibold text-sec mb-1">Format Hasil Translate</span>
+                        <div id="translateLayoutGroup" class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-layout="translate_only" onclick="setTranslateLayout('translate_only')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">Terjemah Saja</button>
+                            <button type="button" data-layout="stacked" onclick="setTranslateLayout('stacked')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">Asal + Terjemah</button>
+                            <button type="button" data-layout="side_by_side" onclick="setTranslateLayout('side_by_side')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">2 Kolom</button>
+                        </div>
+
+                        <div class="mt-2">
+                            <label for="outputArabicHarakat" class="block text-[11px] font-semibold text-sec mb-1">Opsi Harakat Arab (Hasil Translate)</label>
+                            <select id="outputArabicHarakat" onchange="saveOutputPrefs()" class="w-full text-xs px-2.5 py-1.5 rounded-md border border-theme bg-surface focus:outline-none focus:border-emerald-500">
+                                <option value="keep">Harakat Asli (Sesuai Sumber)</option>
+                                <option value="non_harakat">Non-Harakat (Gundul)</option>
+                                <option value="full_harakat">Berharakat Lengkap (Tashkeel)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="translateText()" id="btnProcess" class="flex-1 py-2.5 rounded-lg text-xs font-bold text-white flex items-center justify-center gap-2 transition hover:opacity-95 shadow-sm" style="background: #F97316;">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            PROSES & FORMAT OUTLINE
+                        </button>
+                        <button onclick="clearWorkspace()" class="px-3 py-2.5 rounded-lg bg-elevated border border-theme text-xs font-medium text-sec hover:opacity-90" title="Bersihkan Teks">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="panelResult" class="mobile-hidden w-full md:w-[58%] flex flex-col bg-app md:h-full min-h-[75vh] md:min-h-0">
+            <div class="no-print bg-surface px-3 py-2 border-b border-theme flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold" style="color: #10B981;">HASIL</span>
+                    <select id="paperSizeSelect" onchange="changePaperSize(this.value)" class="bg-elevated text-[11px] font-semibold px-2 py-1 rounded border border-theme focus:outline-none">
+                        <option value="saku">Saku (10.5×14.8)</option>
+                        <option value="a5" selected>Kertas A5</option>
+                        <option value="b5">Kertas B5</option>
+                        <option value="a4">Kertas A4</option>
+                    </select>
+                    <button onclick="openPrintOptionsModal()" class="text-[11px] px-2 py-1 rounded bg-elevated border border-theme text-sec hover:opacity-90" title="Margin, Header, Footer & Nomor Halaman Cetak">Margin & Cetak</button>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <div id="aiLoader" class="hidden flex items-center gap-1.5 mr-1">
+                        <div class="w-2 h-2 rounded-full animate-pulse" style="background: #F97316;"></div>
+                        <span class="text-[11px] font-medium" style="color: #F97316;">Menyusun...</span>
+                    </div>
+                    <button onclick="copyPlainText()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition">Salin Teks</button>
+                    <button onclick="copyRawHtml()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition">Salin HTML</button>
+                    <button onclick="exportToWord()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #2563EB;">Word</button>
+                    <button onclick="printPDF()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #10B981;">Cetak PDF</button>
+                </div>
+            </div>
+
+            <div class="no-print bg-app/70 px-3 py-1.5 border-b border-theme flex items-center gap-1.5 flex-wrap">
+                <select id="docFontFamily" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Pilih Font (Latin / Arab)">
+                    <optgroup label="Latin">
+                        <option value="'Lora', Georgia, serif" selected>Lora (Serif)</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="'Inter', sans-serif">Inter (Sans)</option>
+                        <option value="Georgia, serif">Georgia</option>
+                    </optgroup>
+                    <optgroup label="Arab / Complex">
+                        <option value="'Amiri', serif">Amiri</option>
+                        <option value="'Scheherazade New', serif">Scheherazade New</option>
+                        <option value="'Noto Naskh Arabic', serif">Noto Naskh Arabic</option>
+                        <option value="'Traditional Arabic', serif">Traditional Arabic</option>
+                    </optgroup>
+                </select>
+                <select id="docFontSize" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Ukuran Font">
+                    <option value="9pt">9pt</option>
+                    <option value="10pt">10pt</option>
+                    <option value="10.5pt" selected>10.5pt</option>
+                    <option value="11pt">11pt</option>
+                    <option value="12pt">12pt</option>
+                    <option value="14pt">14pt</option>
+                    <option value="16pt">16pt</option>
+                    <option value="18pt">18pt</option>
+                </select>
+                <select id="docFontColor" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Warna Font">
+                    <option value="#000000" selected>Hitam Pekat</option>
+                    <option value="#334155">Abu Tua</option>
+                    <option value="#0F172A">Navy</option>
+                    <option value="#047857">Emerald</option>
+                    <option value="#1E3A8A">Biru Tua</option>
+                    <option value="#991B1B">Merah Tua</option>
+                    <option value="#78350F">Cokelat</option>
+                </select>
+                <button type="button" onclick="execEdit('bold')" class="edit-tool-btn" title="Tebal">B</button>
+                <button type="button" onclick="execEdit('italic')" class="edit-tool-btn italic" title="Miring">I</button>
+                <button type="button" onclick="execEdit('formatBlock','h3')" class="edit-tool-btn" title="Heading Bab">H3</button>
+                <button type="button" onclick="execEdit('formatBlock','h4')" class="edit-tool-btn" title="Subheading">H4</button>
+                <button type="button" onclick="execEdit('insertUnorderedList')" class="edit-tool-btn" title="Daftar Poin">• List</button>
+                <button type="button" onclick="execEdit('undo')" class="edit-tool-btn" title="Undo">↩</button>
+                <button type="button" onclick="execEdit('redo')" class="edit-tool-btn" title="Redo">↪</button>
+                <button type="button" id="btnToggleRuler" onclick="toggleRuler()" class="edit-tool-btn ml-auto" style="border-color: #10B981; color: #10B981;">Ruler</button>
+                <button type="button" onclick="removePageMarkers()" class="edit-tool-btn" style="color: #F97316;">Hapus Hal.</button>
+            </div>
+
+            <div id="paperWrapper" class="flex-1 md:overflow-y-auto p-3 md:p-6 flex flex-col items-center">
+                <div id="paperRuler" class="no-print paper-ruler paper-a5">
+                    <div id="rulerLabels" class="ruler-labels"></div>
+                </div>
+                <div id="targetArea" class="document-editor paper-a5" contenteditable="true" oninput="saveDraft()">
+                    <div class="text-center text-gray-400 mt-12 select-none pointer-events-none">
+                        <p class="font-serif italic text-sm mb-3">"Hasil teks dengan outline, heading, dan subheading rapi akan tampil di sini."</p>
+                        <p class="text-xs text-gray-400">Olah Foto B&W • Harakat/Non-Harakat • Margin & Ruler • Font Latin/Arab • Word & PDF Hitam Pekat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="no-print bg-surface border-t border-theme px-4 py-1.5 text-center text-[11px] text-sec shrink-0">
+        Powered by <span class="font-semibold" style="color: #10B981;">Kutuby Labs</span>
+    </footer>
+
+    <!-- MODALS -->
+    <div id="imagePrepModal" class="no-print hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
+        <div class="bg-surface border border-theme rounded-xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+                <h2 class="font-bold text-sm">Olah Foto Sebelum Scan</h2>
+                <button onclick="closeModal('imagePrepModal')" class="text-sec hover:opacity-80 text-lg leading-none">&times;</button>
+            </div>
+            <div class="p-3 bg-app flex items-center justify-center overflow-auto max-h-[45vh]">
+                <canvas id="prepCanvas" class="max-w-full max-h-[42vh] rounded border border-theme bg-white"></canvas>
+            </div>
+            <div class="p-4 space-y-3 border-t border-theme text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="rotatePrepImage(-90)" class="edit-tool-btn">↺ Putar Kiri</button>
+                    <button type="button" onclick="rotatePrepImage(90)" class="edit-tool-btn">↻ Putar Kanan</button>
+                    <button type="button" id="btnToggleBW" onclick="togglePrepBW()" class="edit-tool-btn">Mode Kitab (B&W)</button>
+                    <button type="button" onclick="resetPrepImage()" class="edit-tool-btn ml-auto text-sec">Reset</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="block">
+                        <span class="text-sec text-[11px]">Kontras: <strong id="contrastVal">100%</strong></span>
+                        <input type="range" id="prepContrast" min="60" max="220" value="100" oninput="renderPrepCanvas()" class="w-full accent-emerald-500">
+                    </label>
+                    <label class="block">
+                        <span class="text-sec text-[11px]">Kecerahan: <strong id="brightVal">100%</strong></span>
+                        <input type="range" id="prepBrightness" min="60" max="160" value="100" oninput="renderPrepCanvas()" class="w-full accent-emerald-500">
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button onclick="closeModal('imagePrepModal')" class="px-3 py-1.5 rounded-lg bg-elevated font-medium">Batal</button>
+                    <button onclick="applyPrepImage()" class="px-4 py-1.5 rounded-lg font-bold text-white" style="background: #10B981;">Gunakan Foto Ini</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="printOptionsModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
+        <div class="bg-surface border border-theme rounded-xl w-full max-w-sm p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm">Margin & Opsi Cetak</h2>
+                <button onclick="closeModal('printOptionsModal')" class="text-sec hover:opacity-80 text-lg leading-none">&times;</button>
+            </div>
+            <label for="printHeaderInput" class="block text-[11px] font-semibold text-sec mb-1">Teks Header Atas (Opsional)</label>
+            <input type="text" id="printHeaderInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-3" placeholder="Contoh: Terjemah Kitab ...">
+            <label class="block text-[11px] font-semibold text-sec mb-1">Margin Kertas (mm)</label>
+            <div class="grid grid-cols-4 gap-1.5 mb-3">
+                <div><span class="block text-[10px] text-sec">Atas</span><input type="number" id="marginTop" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
+                <div><span class="block text-[10px] text-sec">Bawah</span><input type="number" id="marginBottom" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
+                <div><span class="block text-[10px] text-sec">Kiri</span><input type="number" id="marginLeft" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
+                <div><span class="block text-[10px] text-sec">Kanan</span><input type="number" id="marginRight" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
+            </div>
+            <label class="flex items-center gap-2 text-xs mb-4 cursor-pointer">
+                <input type="checkbox" id="printPageNumCheck" checked class="accent-emerald-500">
+                <span>Tampilkan nomor halaman otomatis di bawah</span>
+            </label>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('printOptionsModal')" class="px-3 py-1.5 rounded-lg bg-elevated text-xs font-medium">Tutup</button>
+                <button onclick="savePrintOptions()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white" style="background: #10B981;">Terapkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
+        <div class="bg-surface border border-theme rounded-xl w-full max-w-sm p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-sm">Pengaturan API Key & Model</h2>
+                <button onclick="closeModal('settingsModal')" class="text-sec hover:opacity-80 text-lg leading-none">&times;</button>
+            </div>
+            <label for="apiKeyInput" class="block text-[11px] font-semibold text-sec mb-1">Gemini API Key</label>
+            <input type="password" id="apiKeyInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-3" placeholder="AIzaSy...">
+            <label for="modelNameInput" class="block text-[11px] font-semibold text-sec mb-1">Mode / Model Gemini (Input Manual)</label>
+            <input type="text" id="modelNameInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-1.5" placeholder="Contoh: gemini-2.5-flash">
+            <p class="text-[10px] text-sec mb-4">Disimpan lokal di perangkat. Bebas ketik nama model.</p>
+            <div class="flex items-center justify-between gap-2">
+                <button onclick="resetModelDefault()" class="text-[11px] text-sec hover:underline">Reset Model</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('settingsModal')" class="px-3 py-1.5 rounded-lg bg-elevated text-xs font-medium">Batal</button>
+                    <button onclick="saveSettings()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white" style="background: #10B981;">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
+        <div class="bg-surface border border-theme rounded-xl w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between p-4 border-b border-theme">
+                <h2 class="font-bold text-sm">Riwayat Hasil Scan</h2>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearAllHistory()" class="text-[11px] text-red-400 hover:underline">Hapus Semua</button>
+                    <button onclick="closeModal('historyModal')" class="text-sec hover:opacity-80 text-lg leading-none">&times;</button>
+                </div>
+            </div>
+            <div id="historyList" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="no-print hidden fixed bottom-10 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs font-semibold shadow-lg text-white whitespace-nowrap" style="z-index: var(--z-toast); background: #0F172A; border: 1px solid #334155;"></div>
+
+    <script>
+        const DEFAULT_API_KEY = "";
+        const DEFAULT_MODEL = "gemini-2.5-flash";
+        const STORAGE_KEY_API = "kutuby_scany_api_key";
+        const STORAGE_KEY_MODEL = "kutuby_scany_model";
+        const STORAGE_KEY_HISTORY = "kutuby_scany_history";
+        const STORAGE_KEY_DRAFT = "kutuby_scany_draft";
+        const STORAGE_KEY_THEME = "kutuby_scany_theme";
+        const STORAGE_KEY_LAYOUT = "kutuby_scany_translate_layout";
+        const STORAGE_KEY_PRINT = "kutuby_scany_print_opts";
+        const STORAGE_KEY_OUTPUT_PREFS = "kutuby_scany_output_prefs";
+
+        let pdfDoc = null, imageFile = null, preparedImageDataUrl = null, rawLoadedImage = null;
+        let prepRotation = 0, prepBW = false, inputMode = 'none', toastTimer = null, rulerVisible = true;
+        let currentTranslateLayout = localStorage.getItem(STORAGE_KEY_LAYOUT) || "translate_only";
+
+        const pdfInput = document.getElementById('pdfInput');
+        const camInput = document.getElementById('camInput');
+        const pageInput = document.getElementById('pageInput');
+        const btnScan = document.getElementById('btnScan');
+        const btnEditImage = document.getElementById('btnEditImage');
+        const sourceArea = document.getElementById('sourceArea');
+        const targetArea = document.getElementById('targetArea');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const customInstructionsInput = document.getElementById('customInstructions');
+        const ocrProgress = document.getElementById('ocrProgress');
+        const ocrProgressBar = document.getElementById('ocrProgressBar');
+        const ocrStatusText = document.getElementById('ocrStatusText');
+        const loadingTitle = document.getElementById('loadingTitle');
+        const ocrIndicator = document.getElementById('ocrIndicator');
+        const langSource = document.getElementById('langSource');
+        const langTarget = document.getElementById('langTarget');
+        const arabicMode = document.getElementById('arabicMode');
+
+        // PWA Install Prompt
+        let deferredPrompt = null;
+        const btnInstallPwa = document.getElementById('btnInstallPwa');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btnInstallPwa.classList.remove('hidden');
+        });
+        btnInstallPwa.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            btnInstallPwa.classList.add('hidden');
+        });
+
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.borderColor = type === 'error' ? '#EF4444' : type === 'success' ? '#10B981' : '#F97316';
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem(STORAGE_KEY_THEME, next);
+        }
+        function initRuler() {
+            const labels = document.getElementById('rulerLabels');
+            if (labels) labels.innerHTML = Array.from({ length: 22 }, (_, i) => `<span>${i}</span>`).join('');
+        }
+        function toggleRuler() {
+            rulerVisible = !rulerVisible;
+            const ruler = document.getElementById('paperRuler');
+            if (ruler) ruler.classList.toggle('hidden', !rulerVisible);
+            const btn = document.getElementById('btnToggleRuler');
+            if (btn) {
+                btn.style.borderColor = rulerVisible ? '#10B981' : 'var(--border-subtle)';
+                btn.style.color = rulerVisible ? '#10B981' : 'var(--text-primary)';
+            }
+        }
+        function applyDocTypography() {
+            targetArea.style.fontFamily = document.getElementById('docFontFamily').value;
+            targetArea.style.fontSize = document.getElementById('docFontSize').value;
+            targetArea.style.color = document.getElementById('docFontColor').value;
+            saveOutputPrefs();
+        }
+        function saveOutputPrefs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_OUTPUT_PREFS, JSON.stringify({
+                    harakat: document.getElementById('outputArabicHarakat').value,
+                    font: document.getElementById('docFontFamily').value,
+                    size: document.getElementById('docFontSize').value,
+                    color: document.getElementById('docFontColor').value
+                }));
+            } catch (e) {}
+        }
+        function loadOutputPrefs() {
+            try {
+                const p = JSON.parse(localStorage.getItem(STORAGE_KEY_OUTPUT_PREFS) || "{}");
+                if (p.harakat) document.getElementById('outputArabicHarakat').value = p.harakat;
+                if (p.font) document.getElementById('docFontFamily').value = p.font;
+                if (p.size) document.getElementById('docFontSize').value = p.size;
+                if (p.color) document.getElementById('docFontColor').value = p.color;
+                applyDocTypography();
+            } catch (e) {}
+        }
+        function setTranslateLayout(mode) {
+            currentTranslateLayout = mode;
+            localStorage.setItem(STORAGE_KEY_LAYOUT, mode);
+            document.querySelectorAll('#translateLayoutGroup .layout-btn').forEach(btn => {
+                const active = btn.getAttribute('data-layout') === mode;
+                btn.style.background = active ? 'rgba(16, 185, 129, 0.16)' : 'var(--bg-elevated)';
+                btn.style.borderColor = active ? '#10B981' : 'var(--border-subtle)';
+                btn.style.color = active ? '#10B981' : 'var(--text-secondary)';
+            });
+        }
+        function switchMobileTab(tab) {
+            const src = document.getElementById('panelSource'), res = document.getElementById('panelResult');
+            const btnSrc = document.getElementById('tabBtnSource'), btnRes = document.getElementById('tabBtnResult');
+            if (tab === 'source') {
+                src.classList.remove('mobile-hidden'); res.classList.add('mobile-hidden');
+                btnSrc.style.cssText = 'background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;';
+                btnRes.style.cssText = '';
+            } else {
+                res.classList.remove('mobile-hidden'); src.classList.add('mobile-hidden');
+                btnRes.style.cssText = 'background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;';
+                btnSrc.style.cssText = '';
+            }
+        }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function getApiKey() { return (localStorage.getItem(STORAGE_KEY_API) || DEFAULT_API_KEY || "").trim(); }
+        function getModelName() { return (localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL).trim(); }
+        function updateModelBadge() { document.getElementById('activeModelBadge').textContent = getModelName(); }
+        function openSettingsModal() {
+            document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE_KEY_API) || "";
+            document.getElementById('modelNameInput').value = getModelName();
+            openModal('settingsModal');
+        }
+        function resetModelDefault() { document.getElementById('modelNameInput').value = DEFAULT_MODEL; }
+        function saveSettings() {
+            localStorage.setItem(STORAGE_KEY_API, document.getElementById('apiKeyInput').value.trim());
+            const model = document.getElementById('modelNameInput').value.trim() || DEFAULT_MODEL;
+            localStorage.setItem(STORAGE_KEY_MODEL, model);
+            updateModelBadge(); closeModal('settingsModal');
+            showToast(`Tersimpan! Model: ${model}`, "success");
+        }
+        function updateSourceFont() {
+            const lang = langSource.value;
+            sourceArea.className = "flex-1 p-4 resize-none outline-none source-font bg-transparent border-none text-sm md:text-base";
+            if (lang === 'ara') { sourceArea.classList.add('font-ara'); arabicMode.classList.remove('hidden'); }
+            else { arabicMode.classList.add('hidden'); sourceArea.classList.add(lang === 'jpn' ? 'font-jpn' : 'font-eng'); }
+        }
+        function getPrintOptions() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PRINT) || '{"header":"","pageNum":true,"mTop":14,"mBottom":14,"mLeft":14,"mRight":14}'); }
+            catch { return { header: "", pageNum: true, mTop: 14, mBottom: 14, mLeft: 14, mRight: 14 }; }
+        }
+        function openPrintOptionsModal() {
+            const opts = getPrintOptions();
+            document.getElementById('printHeaderInput').value = opts.header || "";
+            document.getElementById('printPageNumCheck').checked = opts.pageNum !== false;
+            document.getElementById('marginTop').value = opts.mTop ?? 14;
+            document.getElementById('marginBottom').value = opts.mBottom ?? 14;
+            document.getElementById('marginLeft').value = opts.mLeft ?? 14;
+            document.getElementById('marginRight').value = opts.mRight ?? 14;
+            openModal('printOptionsModal');
+        }
+        function savePrintOptions() {
+            localStorage.setItem(STORAGE_KEY_PRINT, JSON.stringify({
+                header: document.getElementById('printHeaderInput').value.trim(),
+                pageNum: document.getElementById('printPageNumCheck').checked,
+                mTop: Math.max(5, parseInt(document.getElementById('marginTop').value, 10) || 14),
+                mBottom: Math.max(5, parseInt(document.getElementById('marginBottom').value, 10) || 14),
+                mLeft: Math.max(5, parseInt(document.getElementById('marginLeft').value, 10) || 14),
+                mRight: Math.max(5, parseInt(document.getElementById('marginRight').value, 10) || 14)
+            }));
+            applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
+            closeModal('printOptionsModal');
+            showToast("Margin & opsi cetak diterapkan.", "success");
+        }
+        function applyDynamicPageStyle(size) {
+            const opts = getPrintOptions();
+            const pageMap = { saku: "105mm 148mm", a5: "A5 portrait", b5: "176mm 250mm", a4: "A4 portrait" };
+            const mT = opts.mTop ?? 14, mB = opts.mBottom ?? 14, mL = opts.mLeft ?? 14, mR = opts.mRight ?? 14;
+            targetArea.style.padding = `${mT}mm ${mR}mm ${mB}mm ${mL}mm`;
+            const hR = opts.header ? `@top-center { content: "${opts.header.replace(/"/g, '\"')}"; font-size: 8.5pt; color: #333; }` : '';
+            const fR = opts.pageNum ? `@bottom-center { content: counter(page); font-size: 9pt; color: #000; }` : '';
+            document.getElementById('dynamicPageStyle').textContent = `@page { size: ${pageMap[size] || "A5 portrait"}; margin: ${mT}mm ${mR}mm ${mB}mm ${mL}mm; ${hR} ${fR} }`;
+        }
+        function changePaperSize(size) {
+            targetArea.classList.remove('paper-saku', 'paper-a5', 'paper-b5', 'paper-a4');
+            targetArea.classList.add('paper-' + size);
+            const ruler = document.getElementById('paperRuler');
+            if (ruler) { ruler.classList.remove('paper-saku', 'paper-a5', 'paper-b5', 'paper-a4'); ruler.classList.add('paper-' + size); }
+            applyDynamicPageStyle(size);
+        }
+        function execEdit(cmd, val = null) { targetArea.focus(); document.execCommand(cmd, false, val); saveDraft(); }
+        function removePageMarkers() {
+            const markers = targetArea.querySelectorAll('.doc-page-marker');
+            if (!markers.length) return showToast("Tidak ada penanda halaman.");
+            markers.forEach(m => m.remove()); saveDraft();
+            showToast(`${markers.length} penanda halaman dihapus.`, "success");
+        }
+        function openImagePrepModal() { if (!rawLoadedImage) return; renderPrepCanvas(); openModal('imagePrepModal'); }
+        function rotatePrepImage(deg) { prepRotation = (prepRotation + deg + 360) % 360; renderPrepCanvas(); }
+        function togglePrepBW() {
+            prepBW = !prepBW;
+            const btn = document.getElementById('btnToggleBW');
+            btn.style.borderColor = prepBW ? '#10B981' : 'var(--border-subtle)';
+            btn.style.color = prepBW ? '#10B981' : 'var(--text-primary)';
+            renderPrepCanvas();
+        }
+        function resetPrepImage() {
+            prepRotation = 0; prepBW = false;
+            document.getElementById('prepContrast').value = 100;
+            document.getElementById('prepBrightness').value = 100;
+            const btn = document.getElementById('btnToggleBW');
+            btn.style.borderColor = 'var(--border-subtle)'; btn.style.color = 'var(--text-primary)';
+            renderPrepCanvas();
+        }
+        function renderPrepCanvas() {
+            if (!rawLoadedImage) return;
+            const canvas = document.getElementById('prepCanvas'), ctx = canvas.getContext('2d');
+            const contrast = document.getElementById('prepContrast').value, bright = document.getElementById('prepBrightness').value;
+            document.getElementById('contrastVal').textContent = contrast + '%';
+            document.getElementById('brightVal').textContent = bright + '%';
+            const rotated = prepRotation % 180 !== 0, maxDim = 1600;
+            let w = rawLoadedImage.width, h = rawLoadedImage.height;
+            if (Math.max(w, h) > maxDim) { const r = maxDim / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+            canvas.width = rotated ? h : w; canvas.height = rotated ? w : h;
+            ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((prepRotation * Math.PI) / 180);
+            ctx.filter = `${prepBW ? 'grayscale(100%) ' : ''}contrast(${contrast}%) brightness(${bright}%)`;
+            ctx.drawImage(rawLoadedImage, -w / 2, -h / 2, w, h); ctx.restore();
+        }
+        function applyPrepImage() {
+            preparedImageDataUrl = document.getElementById('prepCanvas').toDataURL('image/jpeg', 0.88);
+            closeModal('imagePrepModal'); enableScanButton(); showToast("Foto siap di-scan!", "success");
+        }
+        function saveDraft() {
+            try { localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify({ source: sourceArea.value, result: targetArea.innerHTML, instr: customInstructionsInput.value })); } catch (e) {}
+        }
+        function loadDraft() {
+            try {
+                const d = JSON.parse(localStorage.getItem(STORAGE_KEY_DRAFT) || "null");
+                if (!d) return;
+                if (d.source) sourceArea.value = d.source;
+                if (d.result && !d.result.includes('Hasil teks dengan outline')) targetArea.innerHTML = d.result;
+                if (d.instr) customInstructionsInput.value = d.instr;
+            } catch (e) {}
+        }
+        function clearWorkspace() {
+            sourceArea.value = "";
+            targetArea.innerHTML = '<div class="text-center text-gray-400 mt-12 select-none pointer-events-none"><p class="font-serif italic text-sm mb-3">"Hasil teks dengan outline, heading, dan subheading rapi akan tampil di sini."</p></div>';
+            customInstructionsInput.value = ""; localStorage.removeItem(STORAGE_KEY_DRAFT); showToast("Lembar kerja dibersihkan.");
+        }
+        function getHistory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]"); } catch { return []; } }
+        function updateHistoryBadge() { document.getElementById('historyBadge').textContent = getHistory().length; }
+        function saveToHistory(title, sourceText, htmlResult) {
+            const list = getHistory();
+            list.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                title: (title || "Hasil Scan").substring(0, 60),
+                lang: langSource.value + " → " + langTarget.value,
+                source: sourceText, html: htmlResult
+            });
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 25)));
+            updateHistoryBadge();
+        }
+        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+        function openHistoryModal() {
+            const list = getHistory();
+            document.getElementById('historyList').innerHTML = list.length === 0
+                ? '<p class="text-xs text-sec text-center py-8">Belum ada riwayat hasil scan.</p>'
+                : list.map(item => `
+                    <div class="p-3 rounded-lg bg-app border border-theme flex flex-col gap-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div><div class="text-xs font-bold">${escapeHtml(item.title)}</div><div class="text-[10px] text-sec">${escapeHtml(item.date)} • ${escapeHtml(item.lang)}</div></div>
+                            <button onclick="deleteHistoryItem(${item.id})" class="text-[11px] text-red-400 hover:underline shrink-0">Hapus</button>
+                        </div>
+                        <div class="flex justify-end"><button onclick="loadHistoryItem(${item.id})" class="px-2.5 py-1 rounded text-[11px] font-semibold text-white" style="background: #10B981;">Muat Kembali</button></div>
+                    </div>`).join('');
+            openModal('historyModal');
+        }
+        function loadHistoryItem(id) {
+            const item = getHistory().find(x => x.id === id);
+            if (!item) return;
+            sourceArea.value = item.source || ""; targetArea.innerHTML = item.html || "";
+            saveDraft(); closeModal('historyModal'); switchMobileTab('result');
+            showToast("Riwayat berhasil dimuat.", "success");
+        }
+        function deleteHistoryItem(id) { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(getHistory().filter(x => x.id !== id))); updateHistoryBadge(); openHistoryModal(); }
+        function clearAllHistory() { localStorage.removeItem(STORAGE_KEY_HISTORY); updateHistoryBadge(); openHistoryModal(); showToast("Semua riwayat dihapus."); }
+        function resetInputs() {
+            pdfDoc = null; imageFile = null; preparedImageDataUrl = null; rawLoadedImage = null; inputMode = 'none';
+            btnScan.disabled = true; btnScan.classList.add('opacity-50', 'cursor-not-allowed'); btnEditImage.classList.add('hidden');
+            ocrIndicator.textContent = "Menunggu file"; ocrIndicator.style.color = "#F97316";
+        }
+        function enableScanButton() {
+            btnScan.disabled = false; btnScan.classList.remove('opacity-50', 'cursor-not-allowed');
+            ocrIndicator.textContent = "Siap Scan"; ocrIndicator.style.color = "#10B981";
+        }
+        pdfInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            resetInputs(); inputMode = 'pdf';
+            const reader = new FileReader();
+            reader.onload = async function () {
+                try {
+                    if (typeof pdfjsLib === 'undefined') throw new Error("Library PDF.js belum termuat.");
+                    pdfDoc = await pdfjsLib.getDocument(new Uint8Array(this.result)).promise;
+                    fileNameDisplay.textContent = file.name; pageInput.value = "1"; pageInput.disabled = false;
+                    enableScanButton(); showToast(`PDF siap (${pdfDoc.numPages} hal). Tekan SCAN.`, "success");
+                } catch (err) { showToast("Gagal memuat PDF: " + err.message, "error"); }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+        camInput.addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            resetInputs(); inputMode = 'image'; imageFile = file;
+            fileNameDisplay.textContent = "Foto"; pageInput.value = "-"; pageInput.disabled = true;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => { rawLoadedImage = img; resetPrepImage(); btnEditImage.classList.remove('hidden'); enableScanButton(); openImagePrepModal(); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        function parsePageRange(str, max) {
+            const pages = new Set();
+            for (const raw of String(str).split(',')) {
+                const part = raw.trim(); if (!part) continue;
+                if (part.includes('-')) {
+                    const [s, e] = part.split('-').map(n => parseInt(n.trim(), 10));
+                    if (!isNaN(s) && !isNaN(e)) for (let i = Math.max(1, s); i <= Math.min(max, e); i++) pages.add(i);
+                } else { const num = parseInt(part, 10); if (!isNaN(num) && num >= 1 && num <= max) pages.add(num); }
+            }
+            return Array.from(pages).sort((a, b) => a - b);
+        }
+        async function callGemini(parts, temperature = 0.0) {
+            const key = getApiKey(), model = getModelName();
+            if (!key) { openSettingsModal(); throw new Error("API Key Gemini belum diisi."); }
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature } })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("Respons AI kosong.");
+            return text;
+        }
+        async function performOCR() {
+            if (inputMode === 'none') return;
+            if (!getApiKey()) { openSettingsModal(); return showToast("Isi API Key Gemini terlebih dahulu.", "error"); }
+            ocrProgress.classList.remove('hidden'); btnScan.disabled = true; sourceArea.value = "";
+            const selectedLang = langSource.value;
+            let arabicRule = "3. Keep exact letters and visible harakat.";
+            if (selectedLang === 'ara') {
+                if (arabicMode.value === 'gundul') arabicRule = "3. Output unvocalized Arabic (remove harakat/tashkeel).";
+                else if (arabicMode.value === 'punct') arabicRule = "3. Keep exact Arabic words and harakat, neatly standardize Arabic punctuation (، ؛ ؟).";
+            }
+            const ocrPrompt = `ROLE: Strict Verbatim OCR Engine.
+LANG: ${selectedLang === 'ara' ? 'Arabic' : selectedLang === 'jpn' ? 'Japanese' : 'Latin'}.
+RULES:
+1. Transcribe ONLY text visibly printed in the image. Do NOT guess, add, summarize, or translate.
+2. Preserve exact paragraphs, headings, lists, and numbering.
+${arabicRule}
+4. If a word is unreadable, write [?].
+5. Output plain text only (no markdown code fences).`;
+            try {
+                let textResult = "";
+                if (inputMode === 'pdf') {
+                    const pagesToScan = parsePageRange(pageInput.value, pdfDoc.numPages);
+                    if (!pagesToScan.length) throw new Error("Rentang halaman tidak valid.");
+                    const batchSize = 2;
+                    for (let i = 0; i < pagesToScan.length; i += batchSize) {
+                        const batch = pagesToScan.slice(i, i + batchSize);
+                        ocrProgressBar.style.width = `${Math.round((i / pagesToScan.length) * 100)}%`;
+                        loadingTitle.textContent = `Memindai Hal ${batch.join(', ')}...`;
+                        ocrStatusText.textContent = `Batch ${Math.floor(i / batchSize) + 1} (${i + 1}/${pagesToScan.length})`;
+                        const results = await Promise.all(batch.map(async (pageNum) => {
+                            const page = await pdfDoc.getPage(pageNum);
+                            const viewport = page.getViewport({ scale: 2.2 });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = viewport.width; canvas.height = viewport.height;
+                            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                            const base64Data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+                            return { pageNum, txt: (await callGemini([{ text: ocrPrompt }, { inlineData: { mimeType: "image/jpeg", data: base64Data } }], 0.0)).trim() };
+                        }));
+                        results.sort((a, b) => a.pageNum - b.pageNum);
+                        results.forEach(r => { textResult += `--- [Hal ${r.pageNum}] ---\n${r.txt}\n\n`; });
+                        sourceArea.value = textResult; sourceArea.scrollTop = sourceArea.scrollHeight;
+                    }
+                } else if (inputMode === 'image') {
+                    loadingTitle.textContent = "Memindai Foto..."; ocrProgressBar.style.width = "55%";
+                    const dataUrl = preparedImageDataUrl || await new Promise((resolve, reject) => {
+                        const r = new FileReader(); r.onload = e => resolve(e.target.result); r.onerror = reject; r.readAsDataURL(imageFile);
+                    });
+                    sourceArea.value = (await callGemini([{ text: ocrPrompt }, { inlineData: { mimeType: dataUrl.split(';')[0].split(':')[1], data: dataUrl.split(',')[1] } }], 0.0)).trim();
+                }
+                ocrProgressBar.style.width = "100%"; ocrIndicator.textContent = "Selesai"; ocrIndicator.style.color = "#10B981";
+                saveDraft(); showToast("Scan verbatim selesai!", "success");
+            } catch (err) {
+                ocrIndicator.textContent = "Gagal"; ocrIndicator.style.color = "#EF4444";
+                showToast("Scan gagal: " + err.message, "error");
+            } finally { setTimeout(() => ocrProgress.classList.add('hidden'), 400); btnScan.disabled = false; }
+        }
+        async function translateText() {
+            const text = sourceArea.value.trim();
+            if (!text) return showToast("Teks sumber masih kosong.", "error");
+            if (!getApiKey()) { openSettingsModal(); return showToast("Isi API Key Gemini terlebih dahulu.", "error"); }
+            const srcLangCode = langSource.value, tgtLangName = langTarget.value;
+            const customInstructions = customInstructionsInput.value.trim();
+            const outputHarakat = document.getElementById('outputArabicHarakat').value;
+            document.getElementById('aiLoader').classList.remove('hidden'); switchMobileTab('result');
+            targetArea.innerHTML = `<p style="text-align:center;color:#64748B;padding-top:32px;">Menyusun outline, heading & layout profesional...</p>`;
+            const islamicRule = srcLangCode === 'ara' ? 'ISLAMIC TEXT RULE: Preserve Arabic terms accurately. Use <div class="doc-quote islamic"> for standalone Quranic verses or Hadith.' : '';
+            let harakatRule = '';
+            if (srcLangCode === 'ara' || tgtLangName.includes('Arabic')) {
+                if (outputHarakat === 'non_harakat') harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITHOUT harakat/tashkeel (gundul).';
+                else if (outputHarakat === 'full_harakat') harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITH complete, accurate harakat/tashkeel.';
+                else harakatRule = 'ARABIC OUTPUT RULE: Keep Arabic harakat exactly as in the source text.';
+            }
+            const taskRule = tgtLangName === 'Original'
+                ? `TASK: Clean OCR line breaks/typos and structure into a professional outline WITHOUT translating. Keep the exact language (${srcLangCode}).`
+                : `TASK: Faithfully translate from ${srcLangCode} to ${tgtLangName} and structure into a professional book outline.`;
+            const srcClass = srcLangCode === 'ara' ? 'ara' : 'lat';
+            let layoutRule = '';
+            if (tgtLangName === 'Original') {
+                layoutRule = 'FORMAT: Clean original text only.';
+            } else if (currentTranslateLayout === 'stacked') {
+                layoutRule = `FORMAT: BILINGUAL STACKED (ORIGINAL ON TOP, TRANSLATION BELOW).
+For EACH paragraph/item, wrap strictly in:
+<div class="doc-bilingual-block">
+  <span class="doc-bilingual-src ${srcClass}">[exact original ${srcLangCode} text]</span>
+  <span class="doc-bilingual-trans">[faithful ${tgtLangName} translation]</span>
+</div>`;
+            } else if (currentTranslateLayout === 'side_by_side') {
+                layoutRule = `FORMAT: BILINGUAL 2-COLUMN TABLE.
+<table class="doc-bilingual-table">
+  <thead><tr><th>Teks Asal</th><th>Terjemahan</th></tr></thead>
+  <tbody>
+    <tr><td class="${srcClass}">[exact original ${srcLangCode} text]</td><td>[faithful ${tgtLangName} translation]</td></tr>
+  </tbody>
+</table>`;
+            } else {
+                layoutRule = `FORMAT: Translation only for normal narrative paragraphs, headings, and lists.
+EXCEPTION FOR DALIL (MANDATORY): Whenever the text contains a Quranic verse (ayat Al-Qur'an), Hadith/Sunnah, or a saying/athar of the Companions (ucapan sahabat/atsar), ALWAYS keep the exact original Arabic text first, followed immediately below by its translation using:
+<div class="doc-quote islamic">
+  <span class="quote-source-text ara">[exact original Arabic dalil text]</span>
+  <span class="quote-translation">[faithful ${tgtLangName} translation]</span>
+</div>`;
+            }
+            const prompt = `ROLE: Strict Book Editor & Typesetter (ZERO HALLUCINATION).
+${taskRule}
+${layoutRule}
+${harakatRule}
+
+STRICT ANTI-HALLUCINATION RULES:
+1. ONLY use information explicitly present in the INPUT TEXT below.
+2. Do NOT add new facts, commentary, conclusions, references, verses, or examples.
+3. Do NOT drop/omit important sentences from the source.
+4. Preserve page markers like --- [Hal X] --- as <p class="doc-page-marker">Halaman X</p> if present.
+
+HTML STRUCTURE ONLY (NO MARKDOWN FENCES, NO ** OR #):
+- <h2 class="doc-title">Judul Utama</h2>
+- <h3 class="doc-heading">Judul Bab / Bagian</h3>
+- <h4 class="doc-subheading">Subjudul</h4>
+- <p class="doc-p">Isi paragraf...</p>
+- <ul class="doc-list"><li>...</li></ul>
+
+${islamicRule}
+${customInstructions ? 'ADDITIONAL USER INSTRUCTION: ' + customInstructions : ''}
+
+INPUT TEXT:
+${text}`;
+            try {
+                const raw = await callGemini([{ text: prompt }], 0.1);
+                let cleanHtml = raw.replace(/```html|```/g, '').trim().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+                targetArea.innerHTML = cleanHtml; saveDraft();
+                const titleEl = targetArea.querySelector('.doc-title, .doc-heading, h2, h3, h4');
+                saveToHistory(titleEl ? titleEl.textContent.trim() : text.slice(0, 48), text, cleanHtml);
+                showToast("Outline siap cetak & tersimpan di riwayat!", "success");
+            } catch (err) {
+                targetArea.innerHTML = `<p style="color:#DC2626;padding:16px;">Gagal memproses AI: ${escapeHtml(err.message)}</p>`;
+                showToast("Gagal memproses: " + err.message, "error");
+            } finally { document.getElementById('aiLoader').classList.add('hidden'); }
+        }
+        async function copyPlainText() {
+            const plain = targetArea.innerText.replace(/\*\*|###|##|#/g, '').trim();
+            if (!plain) return showToast("Belum ada hasil untuk disalin.", "error");
+            try { await navigator.clipboard.writeText(plain); showToast("Teks bersih disalin!", "success"); }
+            catch { showToast("Gagal menyalin otomatis.", "error"); }
+        }
+        async function copyRawHtml() {
+            if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk disalin.", "error");
+            try { await navigator.clipboard.writeText(targetArea.innerHTML.trim()); showToast("Kode HTML disalin!", "success"); }
+            catch { showToast("Gagal menyalin HTML.", "error"); }
+        }
+        function exportToWord() {
+            if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk diekspor.", "error");
+            const sf = document.getElementById('docFontFamily').value, ss = document.getElementById('docFontSize').value, sc = document.getElementById('docFontColor').value;
+            const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Kutuby Scany</title><style>body{font-family:${sf};font-size:${ss};color:${sc};line-height:1.6;}.doc-title{text-align:center;font-size:15pt;font-weight:bold;text-transform:uppercase;border-bottom:1.5pt solid #000;padding-bottom:6pt;margin-bottom:12pt;}.doc-heading,h3{font-size:12.5pt;font-weight:bold;border-bottom:0.75pt solid #000;padding-bottom:3pt;margin-top:14pt;margin-bottom:6pt;}.doc-subheading,h4{font-size:11pt;font-weight:bold;margin-top:10pt;margin-bottom:4pt;}.doc-p,p{text-align:justify;text-indent:0.75cm;margin-bottom:8pt;}.doc-quote.islamic{border-right:3pt solid #10b981;padding:8pt 12pt;margin:10pt 0;background:#f8f8f8;}.quote-source-text.ara{font-family:'Traditional Arabic',serif;font-size:18pt;direction:rtl;text-align:right;display:block;}.doc-bilingual-table{width:100%;border-collapse:collapse;margin:8pt 0;}.doc-bilingual-table th,.doc-bilingual-table td{border:0.75pt solid #000;padding:6pt 8pt;vertical-align:top;width:50%;}.doc-bilingual-table td.ara{font-family:'Traditional Arabic',serif;font-size:15pt;direction:rtl;text-align:right;}</style></head><body>${targetArea.innerHTML}</body></html>`;
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `kutuby-scany-${new Date().toISOString().slice(0, 10)}.doc`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast("File Word (.doc) diunduh!", "success");
+        }
+        function printPDF() {
+            if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk dicetak.", "error");
+            applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
+            window.print();
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+        (function init() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+            initRuler(); updateModelBadge(); updateSourceFont(); setTranslateLayout(currentTranslateLayout);
+            loadOutputPrefs(); applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
+            updateHistoryBadge(); loadDraft();
+        })();
+    </script>
+</body>
+</html>
