@@ -369,6 +369,47 @@
     width: 100%;
     color: #F8FAFC;
 }
+/* Pastikan canvas hasil selalu full mengikuti tinggi teks */
+.document-editor {
+    min-height: 210mm;
+    height: auto !important;
+    flex-shrink: 0;
+}
+
+/* === TEMA CANVAS HASIL & OCR === */
+[data-canvas="white"] .document-editor,
+[data-canvas="white"] #sourceArea {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+}
+[data-canvas="sepia"] .document-editor,
+[data-canvas="sepia"] #sourceArea {
+    background-color: #FBF4E4 !important;
+    color: #3E2F1C !important;
+}
+[data-canvas="mint"] .document-editor,
+[data-canvas="mint"] #sourceArea {
+    background-color: #EEF7F2 !important;
+    color: #133829 !important;
+}
+[data-canvas="dark"] .document-editor,
+[data-canvas="dark"] #sourceArea {
+    background-color: #0F172A !important;
+    color: #E2E8F0 !important;
+}
+[data-canvas="dark"] .document-editor .doc-quote,
+[data-canvas="dark"] .document-editor .doc-bilingual-block {
+    background-color: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+/* Saat cetak PDF, paksa tetap kertas putih & tinta hitam pekat */
+@media print {
+    .document-editor {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+    }
+}
     </style>
     <style id="dynamicPageStyle">@page { size: A5 portrait; margin: 14mm 14mm 14mm 14mm; }</style>
 </head>
@@ -638,6 +679,12 @@
                 <button type="button" id="btnToggleRuler" onclick="toggleRuler()" class="edit-tool-btn ml-auto" style="border-color: #10B981; color: #10B981;" title="Tampilkan / Sembunyikan Penggaris">Ruler</button>
                 <button type="button" onclick="removePageMarkers()" class="edit-tool-btn" style="color: #F97316;" title="Hapus semua penanda Halaman X">Hapus Hal.</button>
             </div>
+            <select id="canvasThemeSelect" onchange="changeCanvasTheme(this.value)" class="edit-tool-btn font-normal ml-auto" title="Tema Canvas Hasil & OCR">
+                <option value="white" selected>Canvas Putih</option>
+                <option value="sepia">Canvas Sepia</option>
+                <option value="mint">Canvas Mint</option>
+                <option value="dark">Canvas Gelap</option>
+            </select>
 
             <div id="paperWrapper" class="flex-1 md:overflow-y-auto p-3 md:p-6 flex flex-col items-center">
                 <div id="paperRuler" class="no-print paper-ruler paper-a5">
@@ -792,7 +839,12 @@
         const STORAGE_KEY_LAYOUT = "kutuby_scany_translate_layout";
         const STORAGE_KEY_PRINT = "kutuby_scany_print_opts";
         const STORAGE_KEY_OUTPUT_PREFS = "kutuby_scany_output_prefs";
+        const STORAGE_KEY_CANVAS = "kutuby_scany_canvas_theme";
 
+function changeCanvasTheme(theme) {
+    document.documentElement.setAttribute('data-canvas', theme);
+    localStorage.setItem(STORAGE_KEY_CANVAS, theme);
+}
         let pdfDoc = null;
         let imageFile = null;
         let preparedImageDataUrl = null;
@@ -831,7 +883,10 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
         }
-
+function changeCanvasTheme(theme) {
+    document.documentElement.setAttribute('data-canvas', theme);
+    localStorage.setItem(STORAGE_KEY_CANVAS, theme);
+}
         function toggleTheme() {
             const html = document.documentElement;
             const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -1686,6 +1741,10 @@ ${text}`;
             applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
             updateHistoryBadge();
             loadDraft();
+            const savedCanvas = localStorage.getItem(STORAGE_KEY_CANVAS) || "white";
+changeCanvasTheme(savedCanvas);
+const canvasSel = document.getElementById('canvasThemeSelect');
+if (canvasSel) canvasSel.value = savedCanvas;
         })();
     </script>
 </body>
