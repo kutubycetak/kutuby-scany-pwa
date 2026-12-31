@@ -18,17 +18,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
-        /* === DESIGN TOKEN LOCK === */
+        /* === DESIGN TOKEN — STUDIO EDITORIAL === */
         :root {
             --bg-app: #0B1120;
-            --bg-surface: #111827;
+            --bg-surface: #0F172A;
             --bg-elevated: #1E293B;
-            --border-subtle: #1F2937;
+            --border-subtle: #1E293B;
             --border-strong: #334155;
-            --text-primary: #F8FAFC;
+            --text-primary: #F1F5F9;
             --text-secondary: #94A3B8;
             --accent-emerald: #10B981;
-            --accent-orange: #F97316;
+            --accent-emerald-hover: #059669;
             --z-header: 20;
             --z-overlay: 40;
             --z-modal: 60;
@@ -36,13 +36,13 @@
         }
 
         [data-theme="light"] {
-            --bg-app: #F1F5F9;
+            --bg-app: #F8FAFC;
             --bg-surface: #FFFFFF;
-            --bg-elevated: #E2E8F0;
-            --border-subtle: #CBD5E1;
-            --border-strong: #94A3B8;
+            --bg-elevated: #F1F5F9;
+            --border-subtle: #E2E8F0;
+            --border-strong: #CBD5E1;
             --text-primary: #0F172A;
-            --text-secondary: #475569;
+            --text-secondary: #64748B;
         }
 
         * { box-sizing: border-box; }
@@ -272,29 +272,30 @@
             text-indent: 0;
         }
 
-        /* Animasi Scan */
+       /* Loading Overlay Tenang (Non-Neon) */
         .scan-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(11, 17, 32, 0.92);
+            background: rgba(11, 17, 32, 0.88);
             z-index: var(--z-overlay);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(2px);
         }
         .laser-line {
-            width: 100%;
-            height: 2px;
-            background: var(--accent-emerald);
-            box-shadow: 0 0 12px var(--accent-emerald);
-            animation: scanMove 1.1s infinite ease-in-out;
-            margin-bottom: 14px;
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 12px auto;
+            border: 2px solid #334155;
+            border-top-color: #10B981;
+            border-radius: 50%;
+            animation: spinQuiet 0.8s linear infinite;
+            box-shadow: none;
         }
-        @keyframes scanMove {
-            0%, 100% { width: 15%; opacity: 0.2; }
-            50% { width: 100%; opacity: 1; }
+        @keyframes spinQuiet {
+            to { transform: rotate(360deg); }
         }
 
         /* Toolbar Edit Mini */
@@ -539,7 +540,7 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button onclick="translateText()" id="btnProcess" class="flex-1 py-2.5 rounded-lg text-xs font-bold text-white flex items-center justify-center gap-2 transition hover:opacity-95 shadow-sm" style="background: #F97316;">
+                        <button onclick="translateText()" id="btnProcess" class="flex-1 py-2.5 rounded-md text-xs font-semibold text-white flex items-center justify-center gap-2 transition hover:opacity-90" style="background: #10B981;">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             PROSES & FORMAT OUTLINE
                         </button>
@@ -570,9 +571,9 @@
 
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <div id="aiLoader" class="hidden flex items-center gap-1.5 mr-1">
-                        <div class="w-2 h-2 rounded-full animate-pulse" style="background: #F97316;"></div>
-                        <span class="text-[11px] font-medium" style="color: #F97316;">Menyusun...</span>
-                    </div>
+                        <span class="w-3 h-3 rounded-full border-2 border-slate-500 border-t-emerald-500 animate-spin inline-block"></span>
+                        <span class="text-[11px] font-medium text-sec">Menyusun...</span>
+                </div>
                     <button onclick="copyPlainText()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition" title="Salin teks bersih tanpa simbol markdown">
                         Salin Teks
                     </button>
@@ -643,9 +644,9 @@
                     <div id="rulerLabels" class="ruler-labels"></div>
                 </div>
                 <div id="targetArea" class="document-editor paper-a5" contenteditable="true" oninput="saveDraft()">
-                    <div class="text-center text-gray-400 mt-12 select-none pointer-events-none">
-                        <p class="font-serif italic text-sm mb-3">"Hasil teks dengan outline, heading, dan subheading rapi akan tampil di sini."</p>
-                        <p class="text-xs text-gray-400">Olah Foto B&W • Harakat/Non-Harakat • Margin & Ruler • Font Latin/Arab • Word & PDF Hitam Pekat.</p>
+                    <div class="text-center text-slate-400 mt-16 select-none pointer-events-none px-6">
+                        <p class="text-sm font-medium text-slate-500 mb-1">Lembar kerja kosong</p>
+                        <p class="text-xs text-slate-400">Unggah PDF atau foto di panel kiri, lalu tekan SCAN untuk mulai menyusun naskah.</p>
                     </div>
                 </div>
             </div>
