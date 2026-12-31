@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kutuby-scany-v5';
+const CACHE_NAME = 'kutuby-scany-v6';
 const ASSETS = [
   './',
   './index.html',
