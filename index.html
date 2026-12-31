@@ -1519,17 +1519,19 @@ Keep headings/subheadings clearly above the blocks.`;
             } else if (currentTranslateLayout === 'news_script') {
                 layoutRule = `FORMAT: SPOKEN LESSON SCRIPT ("NEWS SCRIPT" / WRITE FOR THE EAR).
 Transform the scanned lesson material into a natural, clear, spoken broadcast/narration script in ${tgtLangName} so it is effortless to read aloud and understand on the FIRST listen.
-SPOKEN SCRIPT RULES:
-1. Use short, punchy, active sentences (10–18 words ideally). Avoid stiff textbook/written phrasing and long nested clauses.
-2. Add subtle natural verbal pauses/markers where helpful (e.g., [jeda] or short paragraph breaks) so the speaker can breathe comfortably.
-3. Structure the flow clearly: brief spoken opening (introducing the topic from the text), main points delivered conversationally one by one, and a short spoken wrap-up strictly based on the input text.
-4. Keep ALL facts, numbers, definitions, and concepts 100% faithful to the INPUT TEXT (ZERO hallucination / do not invent new facts).
-5. EXCEPTION FOR DALIL (MANDATORY): Whenever the text contains a Quranic verse (ayat Al-Qur'an), Hadith/Sunnah, or a saying/athar of the Companions, keep the exact original Arabic text first, followed by its spoken translation using:
+STRICT SPOKEN SCRIPT RULES:
+1. Use short, punchy, active sentences (10–18 words ideally). Avoid stiff textbook phrasing and long nested clauses.
+2. Do NOT use bullet lists (-, •, or <ul>/<ol>). Convert all list items into flowing spoken transitions like "Pertama,", "Kedua,", "Ketiga,", "Selanjutnya,".
+3. Do NOT write stiff book-style subheadings ending with a colon (e.g., "Catatan mengenai:"). Replace them with natural spoken transitions like "Meski begitu,", "Namun,", or "Perlu kita perhatikan,".
+4. Insert subtle breath/pause markers "[jeda]" at the end of dense paragraphs or major idea shifts so the speaker reads calmly with natural rhythm.
+5. Structure the flow clearly: brief spoken opening introducing the topic from the text, main points delivered conversationally one by one, and a short spoken wrap-up strictly based on the input text.
+6. Keep ALL facts, numbers, definitions, and concepts 100% faithful to the INPUT TEXT (ZERO hallucination / do not invent new facts).
+7. EXCEPTION FOR DALIL (MANDATORY): Whenever the text contains a Quranic verse (ayat Al-Qur'an), Hadith/Sunnah, or a saying/athar of the Companions, keep the exact original Arabic text first, followed by its spoken translation using:
 <div class="doc-quote islamic">
   <span class="quote-source-text ara">[exact original Arabic dalil text]</span>
   <span class="quote-translation">[natural spoken ${tgtLangName} translation]</span>
 </div>
-6. Use <p class="doc-p-noindent"> for every spoken paragraph so there is no distracting first-line indent when reading aloud.`;
+8. Use <p class="doc-p-noindent"> for every spoken paragraph so there is no distracting first-line indent when reading aloud.`;
             } else if (currentTranslateLayout === 'side_by_side') {
                 layoutRule = `FORMAT: BILINGUAL 2-COLUMN TABLE.
 Use a single table per section:
