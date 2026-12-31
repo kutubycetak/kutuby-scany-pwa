@@ -1577,7 +1577,10 @@ HTML STRUCTURE ONLY (NO MARKDOWN FENCES, NO ** OR #):
 
 ${islamicRule}
 ${honorificRule}
-${customInstructions ? 'ADDITIONAL USER INSTRUCTION: ' + customInstructions : ''}
+${customInstructions ? `
+HIGHEST PRIORITY USER INSTRUCTION (OVERRIDE DEFAULT STYLE/FORMAT IF NEEDED):
+Follow this instruction strictly while keeping facts faithful to the INPUT TEXT:
+"${customInstructions}"` : ''}
 
 INPUT TEXT:
 ${text}`;
