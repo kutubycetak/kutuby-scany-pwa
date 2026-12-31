@@ -3,12 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0B1120">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="icon" type="image/png" href="icon-192.png">
     <title>Kutuby Scany — Turbo AI Book Scanner & Editor</title>
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -68,6 +62,7 @@
         .border-theme { border-color: var(--border-subtle); }
         .text-sec { color: var(--text-secondary); }
 
+        /* Font Source */
         .source-font { line-height: 1.75; font-size: 15px; }
         .font-ara { font-family: 'Amiri', serif; line-height: 2.2; font-size: 19px; direction: rtl; text-align: right; }
         .font-eng, .font-ind { font-family: 'Lora', serif; }
@@ -113,7 +108,7 @@
             padding-left: 2px;
         }
 
-        /* === DOKUMEN SIAP CETAK === */
+        /* === DOKUMEN SIAP CETAK (HITAM PEKAT & UKURAN SAKU/A5/B5/A4) === */
         .document-editor {
             font-family: 'Lora', Georgia, serif;
             font-size: 10.5pt;
@@ -165,8 +160,14 @@
             margin: 0 0 0.75rem 0;
             text-indent: 0.75cm;
         }
-        .doc-p-noindent { margin: 0 0 0.75rem 0; text-indent: 0 !important; }
-        .doc-list, .document-editor ul, .document-editor ol { margin: 0.4rem 0 0.85rem 1.4rem; padding-left: 0.4rem; }
+        .doc-p-noindent {
+            margin: 0 0 0.75rem 0;
+            text-indent: 0 !important;
+        }
+        .doc-list, .document-editor ul, .document-editor ol {
+            margin: 0.4rem 0 0.85rem 1.4rem;
+            padding-left: 0.4rem;
+        }
         .document-editor ul { list-style-type: disc; }
         .document-editor ol { list-style-type: decimal; }
         .document-editor li { margin-bottom: 0.3rem; line-height: 1.55; }
@@ -193,8 +194,14 @@
             font-size: 16.5pt;
             line-height: 2.1;
         }
-        .quote-translation { font-size: 10.2pt; text-align: justify; display: block; margin-top: 4px; }
+        .quote-translation {
+            font-size: 10.2pt;
+            text-align: justify;
+            display: block;
+            margin-top: 4px;
+        }
 
+        /* Bilingual */
         .doc-bilingual-block {
             margin: 0.9rem 0;
             padding: 0.75rem 0.9rem;
@@ -210,13 +217,50 @@
             margin-bottom: 0.45rem;
             border-bottom: 1px dashed #94A3B8;
         }
-        .doc-bilingual-src.ara { font-family: 'Amiri', serif; font-size: 16pt; line-height: 2.1; direction: rtl; text-align: right; }
-        .doc-bilingual-src.lat { font-size: 10.5pt; line-height: 1.55; text-align: justify; font-style: italic; }
-        .doc-bilingual-trans { display: block; text-align: justify; line-height: 1.6; }
-        .doc-bilingual-table { width: 100%; border-collapse: collapse; margin: 0.85rem 0; page-break-inside: auto; }
-        .doc-bilingual-table th, .doc-bilingual-table td { border: 1px solid #000000; padding: 8px 10px; vertical-align: top; width: 50%; }
-        .doc-bilingual-table th { background-color: #F1F5F9; font-weight: 700; font-size: 9.5pt; text-align: center; }
-        .doc-bilingual-table td.ara { font-family: 'Amiri', serif; font-size: 15pt; line-height: 2.0; direction: rtl; text-align: right; }
+        .doc-bilingual-src.ara {
+            font-family: 'Amiri', serif;
+            font-size: 16pt;
+            line-height: 2.1;
+            direction: rtl;
+            text-align: right;
+        }
+        .doc-bilingual-src.lat {
+            font-size: 10.5pt;
+            line-height: 1.55;
+            text-align: justify;
+            font-style: italic;
+        }
+        .doc-bilingual-trans {
+            display: block;
+            text-align: justify;
+            line-height: 1.6;
+        }
+        .doc-bilingual-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0;
+            page-break-inside: auto;
+        }
+        .doc-bilingual-table th,
+        .doc-bilingual-table td {
+            border: 1px solid #000000;
+            padding: 8px 10px;
+            vertical-align: top;
+            width: 50%;
+        }
+        .doc-bilingual-table th {
+            background-color: #F1F5F9;
+            font-weight: 700;
+            font-size: 9.5pt;
+            text-align: center;
+        }
+        .doc-bilingual-table td.ara {
+            font-family: 'Amiri', serif;
+            font-size: 15pt;
+            line-height: 2.0;
+            direction: rtl;
+            text-align: right;
+        }
         .doc-page-marker {
             font-size: 8.5pt;
             color: #475569;
@@ -228,6 +272,7 @@
             text-indent: 0;
         }
 
+        /* Animasi Scan */
         .scan-overlay {
             position: absolute;
             inset: 0;
@@ -252,6 +297,7 @@
             50% { width: 100%; opacity: 1; }
         }
 
+        /* Toolbar Edit Mini */
         .edit-tool-btn {
             padding: 3px 7px;
             border-radius: 4px;
@@ -275,6 +321,7 @@
             .doc-p, .document-editor p { text-indent: 0.4cm; }
         }
 
+        /* === CETAK PDF BERSIH === */
         @media print {
             body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
             .no-print { display: none !important; }
@@ -286,18 +333,50 @@
                 background: #FFFFFF !important;
                 padding: 0 !important;
             }
-            .document-editor { box-shadow: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; min-height: auto !important; }
+            .document-editor {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: auto !important;
+            }
             .doc-quote, .doc-bilingual-block { background: #FFFFFF !important; border-color: #000000 !important; }
             .doc-bilingual-table th { background: #F1F5F9 !important; }
             .doc-page-marker { color: #000000 !important; border-top-color: #000000 !important; }
         }
+        /* === DRAG & DROP OVERLAY === */
+.drop-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 17, 32, 0.88);
+    backdrop-filter: blur(4px);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    pointer-events: none;
+}
+.drop-overlay-box {
+    border: 2px dashed #10B981;
+    background: rgba(16, 185, 129, 0.08);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    color: #F8FAFC;
+}
     </style>
     <style id="dynamicPageStyle">@page { size: A5 portrait; margin: 14mm 14mm 14mm 14mm; }</style>
 </head>
 <body class="flex flex-col min-h-screen md:h-screen md:overflow-hidden">
 
+    <!-- HEADER -->
     <header class="no-print bg-surface border-b border-theme sticky top-0 shrink-0 px-3 py-2.5" style="z-index: var(--z-header);">
         <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand -->
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color: #10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -311,8 +390,8 @@
                 </div>
             </div>
 
+            <!-- Action Icons -->
             <div class="flex items-center gap-1.5">
-                <button id="btnInstallPwa" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-white transition" style="background: #10B981;">Install App</button>
                 <button onclick="openHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-elevated hover:opacity-90 border border-theme text-xs font-medium flex items-center gap-1.5 transition" title="Riwayat Hasil Scan">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" style="color: #F97316;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
                     <span class="hidden sm:inline">Riwayat</span>
@@ -328,6 +407,7 @@
             </div>
         </div>
 
+        <!-- Toolbar Kontrol -->
         <div class="mt-2.5 flex flex-wrap items-center gap-2 bg-app/60 p-2 rounded-lg border border-theme">
             <div class="flex items-center gap-1.5 w-full sm:w-auto">
                 <label class="cursor-pointer bg-elevated hover:opacity-90 border border-theme px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition flex-1 sm:flex-none justify-center">
@@ -378,13 +458,21 @@
             </div>
         </div>
 
+        <!-- Mobile Tab Switcher -->
         <div class="mt-2 grid grid-cols-2 gap-1.5 md:hidden">
-            <button id="tabBtnSource" onclick="switchMobileTab('source')" class="py-1.5 rounded-md text-xs font-semibold border transition" style="background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;">1. Sumber OCR</button>
-            <button id="tabBtnResult" onclick="switchMobileTab('result')" class="py-1.5 rounded-md text-xs font-semibold border border-theme bg-elevated text-sec transition">2. Hasil & Cetak</button>
+            <button id="tabBtnSource" onclick="switchMobileTab('source')" class="py-1.5 rounded-md text-xs font-semibold border transition" style="background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;">
+                1. Sumber OCR
+            </button>
+            <button id="tabBtnResult" onclick="switchMobileTab('result')" class="py-1.5 rounded-md text-xs font-semibold border border-theme bg-elevated text-sec transition">
+                2. Hasil & Cetak
+            </button>
         </div>
     </header>
 
+    <!-- MAIN WORKBENCH -->
     <main class="flex-1 flex flex-col md:flex-row relative md:overflow-hidden">
+
+        <!-- KIRI: SUMBER (RAW OCR) -->
         <section id="panelSource" class="no-print w-full md:w-[42%] flex flex-col bg-surface md:border-r border-theme relative min-h-[70vh] md:min-h-0">
             <div class="px-3.5 py-2 border-b border-theme flex items-center justify-between text-xs bg-app/40">
                 <span class="font-semibold tracking-wide text-sec">TEKS HASIL SCAN (VERBATIM)</span>
@@ -422,9 +510,18 @@
                     <div>
                         <span class="block text-[11px] font-semibold text-sec mb-1">Format Hasil Translate</span>
                         <div id="translateLayoutGroup" class="grid grid-cols-3 gap-1.5">
-                            <button type="button" data-layout="translate_only" onclick="setTranslateLayout('translate_only')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">Terjemah Saja</button>
-                            <button type="button" data-layout="stacked" onclick="setTranslateLayout('stacked')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">Asal + Terjemah</button>
-                            <button type="button" data-layout="side_by_side" onclick="setTranslateLayout('side_by_side')" class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">2 Kolom</button>
+                            <button type="button" data-layout="translate_only" onclick="setTranslateLayout('translate_only')"
+                                class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">
+                                Terjemah Saja
+                            </button>
+                            <button type="button" data-layout="stacked" onclick="setTranslateLayout('stacked')"
+                                class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">
+                                Asal + Terjemah
+                            </button>
+                            <button type="button" data-layout="side_by_side" onclick="setTranslateLayout('side_by_side')"
+                                class="layout-btn px-2 py-1.5 rounded-md border text-[11px] font-semibold transition text-center">
+                                2 Kolom
+                            </button>
                         </div>
 
                         <div class="mt-2">
@@ -442,13 +539,17 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             PROSES & FORMAT OUTLINE
                         </button>
-                        <button onclick="clearWorkspace()" class="px-3 py-2.5 rounded-lg bg-elevated border border-theme text-xs font-medium text-sec hover:opacity-90" title="Bersihkan Teks">Reset</button>
+                        <button onclick="clearWorkspace()" class="px-3 py-2.5 rounded-lg bg-elevated border border-theme text-xs font-medium text-sec hover:opacity-90" title="Bersihkan Teks">
+                            Reset
+                        </button>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- KANAN: HASIL LAYOUT & CETAK -->
         <section id="panelResult" class="mobile-hidden w-full md:w-[58%] flex flex-col bg-app md:h-full min-h-[75vh] md:min-h-0">
+            <!-- Toolbar Atas (Kertas & Ekspor) -->
             <div class="no-print bg-surface px-3 py-2 border-b border-theme flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-semibold" style="color: #10B981;">HASIL</span>
@@ -458,7 +559,9 @@
                         <option value="b5">Kertas B5</option>
                         <option value="a4">Kertas A4</option>
                     </select>
-                    <button onclick="openPrintOptionsModal()" class="text-[11px] px-2 py-1 rounded bg-elevated border border-theme text-sec hover:opacity-90" title="Margin, Header, Footer & Nomor Halaman Cetak">Margin & Cetak</button>
+                    <button onclick="openPrintOptionsModal()" class="text-[11px] px-2 py-1 rounded bg-elevated border border-theme text-sec hover:opacity-90" title="Margin, Header, Footer & Nomor Halaman Cetak">
+                        Margin & Cetak
+                    </button>
                 </div>
 
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -466,13 +569,22 @@
                         <div class="w-2 h-2 rounded-full animate-pulse" style="background: #F97316;"></div>
                         <span class="text-[11px] font-medium" style="color: #F97316;">Menyusun...</span>
                     </div>
-                    <button onclick="copyPlainText()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition">Salin Teks</button>
-                    <button onclick="copyRawHtml()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition">Salin HTML</button>
-                    <button onclick="exportToWord()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #2563EB;">Word</button>
-                    <button onclick="printPDF()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #10B981;">Cetak PDF</button>
+                    <button onclick="copyPlainText()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition" title="Salin teks bersih tanpa simbol markdown">
+                        Salin Teks
+                    </button>
+                    <button onclick="copyRawHtml()" class="text-[11px] px-2 py-1.5 rounded-md bg-elevated border border-theme hover:opacity-90 font-semibold transition" title="Salin kode HTML">
+                        Salin HTML
+                    </button>
+                    <button onclick="exportToWord()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #2563EB;">
+                        Word
+                    </button>
+                    <button onclick="printPDF()" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold text-white transition hover:opacity-90" style="background: #10B981;">
+                        Cetak PDF
+                    </button>
                 </div>
             </div>
 
+            <!-- Toolbar Edit Mini (Font Latin/Arab, Size, Warna, Ruler) -->
             <div class="no-print bg-app/70 px-3 py-1.5 border-b border-theme flex items-center gap-1.5 flex-wrap">
                 <select id="docFontFamily" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Pilih Font (Latin / Arab)">
                     <optgroup label="Latin">
@@ -488,6 +600,7 @@
                         <option value="'Traditional Arabic', serif">Traditional Arabic</option>
                     </optgroup>
                 </select>
+
                 <select id="docFontSize" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Ukuran Font">
                     <option value="9pt">9pt</option>
                     <option value="10pt">10pt</option>
@@ -498,6 +611,7 @@
                     <option value="16pt">16pt</option>
                     <option value="18pt">18pt</option>
                 </select>
+
                 <select id="docFontColor" onchange="applyDocTypography()" class="edit-tool-btn font-normal" title="Warna Font">
                     <option value="#000000" selected>Hitam Pekat</option>
                     <option value="#334155">Abu Tua</option>
@@ -507,6 +621,7 @@
                     <option value="#991B1B">Merah Tua</option>
                     <option value="#78350F">Cokelat</option>
                 </select>
+
                 <button type="button" onclick="execEdit('bold')" class="edit-tool-btn" title="Tebal">B</button>
                 <button type="button" onclick="execEdit('italic')" class="edit-tool-btn italic" title="Miring">I</button>
                 <button type="button" onclick="execEdit('formatBlock','h3')" class="edit-tool-btn" title="Heading Bab">H3</button>
@@ -514,8 +629,9 @@
                 <button type="button" onclick="execEdit('insertUnorderedList')" class="edit-tool-btn" title="Daftar Poin">• List</button>
                 <button type="button" onclick="execEdit('undo')" class="edit-tool-btn" title="Undo">↩</button>
                 <button type="button" onclick="execEdit('redo')" class="edit-tool-btn" title="Redo">↪</button>
-                <button type="button" id="btnToggleRuler" onclick="toggleRuler()" class="edit-tool-btn ml-auto" style="border-color: #10B981; color: #10B981;">Ruler</button>
-                <button type="button" onclick="removePageMarkers()" class="edit-tool-btn" style="color: #F97316;">Hapus Hal.</button>
+
+                <button type="button" id="btnToggleRuler" onclick="toggleRuler()" class="edit-tool-btn ml-auto" style="border-color: #10B981; color: #10B981;" title="Tampilkan / Sembunyikan Penggaris">Ruler</button>
+                <button type="button" onclick="removePageMarkers()" class="edit-tool-btn" style="color: #F97316;" title="Hapus semua penanda Halaman X">Hapus Hal.</button>
             </div>
 
             <div id="paperWrapper" class="flex-1 md:overflow-y-auto p-3 md:p-6 flex flex-col items-center">
@@ -532,11 +648,12 @@
         </section>
     </main>
 
+    <!-- FOOTER -->
     <footer class="no-print bg-surface border-t border-theme px-4 py-1.5 text-center text-[11px] text-sec shrink-0">
         Powered by <span class="font-semibold" style="color: #10B981;">Kutuby Labs</span>
     </footer>
 
-    <!-- MODALS -->
+    <!-- MODAL OLAH FOTO (PUTAR, KONTRAS, HITAM-PUTIH) -->
     <div id="imagePrepModal" class="no-print hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
         <div class="bg-surface border border-theme rounded-xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
@@ -571,6 +688,7 @@
         </div>
     </div>
 
+    <!-- MODAL MARGIN & OPSI CETAK -->
     <div id="printOptionsModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
         <div class="bg-surface border border-theme rounded-xl w-full max-w-sm p-4 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
@@ -579,13 +697,27 @@
             </div>
             <label for="printHeaderInput" class="block text-[11px] font-semibold text-sec mb-1">Teks Header Atas (Opsional)</label>
             <input type="text" id="printHeaderInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-3" placeholder="Contoh: Terjemah Kitab ...">
+
             <label class="block text-[11px] font-semibold text-sec mb-1">Margin Kertas (mm)</label>
             <div class="grid grid-cols-4 gap-1.5 mb-3">
-                <div><span class="block text-[10px] text-sec">Atas</span><input type="number" id="marginTop" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
-                <div><span class="block text-[10px] text-sec">Bawah</span><input type="number" id="marginBottom" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
-                <div><span class="block text-[10px] text-sec">Kiri</span><input type="number" id="marginLeft" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
-                <div><span class="block text-[10px] text-sec">Kanan</span><input type="number" id="marginRight" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app"></div>
+                <div>
+                    <span class="block text-[10px] text-sec">Atas</span>
+                    <input type="number" id="marginTop" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app">
+                </div>
+                <div>
+                    <span class="block text-[10px] text-sec">Bawah</span>
+                    <input type="number" id="marginBottom" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app">
+                </div>
+                <div>
+                    <span class="block text-[10px] text-sec">Kiri</span>
+                    <input type="number" id="marginLeft" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app">
+                </div>
+                <div>
+                    <span class="block text-[10px] text-sec">Kanan</span>
+                    <input type="number" id="marginRight" min="5" max="50" value="14" class="w-full text-xs px-2 py-1 rounded border border-theme bg-app">
+                </div>
             </div>
+
             <label class="flex items-center gap-2 text-xs mb-4 cursor-pointer">
                 <input type="checkbox" id="printPageNumCheck" checked class="accent-emerald-500">
                 <span>Tampilkan nomor halaman otomatis di bawah</span>
@@ -597,6 +729,7 @@
         </div>
     </div>
 
+    <!-- MODAL PENGATURAN API KEY & MODEL GEMINI -->
     <div id="settingsModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
         <div class="bg-surface border border-theme rounded-xl w-full max-w-sm p-4 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
@@ -607,7 +740,7 @@
             <input type="password" id="apiKeyInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-3" placeholder="AIzaSy...">
             <label for="modelNameInput" class="block text-[11px] font-semibold text-sec mb-1">Mode / Model Gemini (Input Manual)</label>
             <input type="text" id="modelNameInput" class="w-full text-xs px-3 py-2 rounded-lg border border-theme bg-app focus:outline-none focus:border-emerald-500 mb-1.5" placeholder="Contoh: gemini-2.5-flash">
-            <p class="text-[10px] text-sec mb-4">Disimpan lokal di perangkat. Bebas ketik nama model.</p>
+            <p class="text-[10px] text-sec mb-4">Disimpan lokal di perangkat. Bebas ketik nama model (misal: <code>gemini-2.5-flash</code>, <code>gemini-2.5-pro</code>).</p>
             <div class="flex items-center justify-between gap-2">
                 <button onclick="resetModelDefault()" class="text-[11px] text-sec hover:underline">Reset Model</button>
                 <div class="flex gap-2">
@@ -618,6 +751,7 @@
         </div>
     </div>
 
+    <!-- MODAL RIWAYAT SCAN -->
     <div id="historyModal" class="no-print hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: var(--z-modal);">
         <div class="bg-surface border border-theme rounded-xl w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl">
             <div class="flex items-center justify-between p-4 border-b border-theme">
@@ -631,11 +765,20 @@
         </div>
     </div>
 
+    <!-- TOAST -->
     <div id="toast" class="no-print hidden fixed bottom-10 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs font-semibold shadow-lg text-white whitespace-nowrap" style="z-index: var(--z-toast); background: #0F172A; border: 1px solid #334155;"></div>
-
+<!-- OVERLAY DRAG & DROP -->
+<div id="dropOverlay" class="no-print drop-overlay hidden">
+    <div class="drop-overlay-box">
+        <p class="text-base font-bold mb-1" style="color: #10B981;">Lepaskan File di Sini</p>
+        <p class="text-xs text-slate-300">Mendukung file <strong>PDF</strong> atau <strong>Gambar</strong> (JPG, PNG, WebP)</p>
+    </div>
+</div>
     <script>
+        // === KONFIGURASI DEFAULT ===
         const DEFAULT_API_KEY = "";
         const DEFAULT_MODEL = "gemini-2.5-flash";
+
         const STORAGE_KEY_API = "kutuby_scany_api_key";
         const STORAGE_KEY_MODEL = "kutuby_scany_model";
         const STORAGE_KEY_HISTORY = "kutuby_scany_history";
@@ -645,8 +788,15 @@
         const STORAGE_KEY_PRINT = "kutuby_scany_print_opts";
         const STORAGE_KEY_OUTPUT_PREFS = "kutuby_scany_output_prefs";
 
-        let pdfDoc = null, imageFile = null, preparedImageDataUrl = null, rawLoadedImage = null;
-        let prepRotation = 0, prepBW = false, inputMode = 'none', toastTimer = null, rulerVisible = true;
+        let pdfDoc = null;
+        let imageFile = null;
+        let preparedImageDataUrl = null;
+        let rawLoadedImage = null;
+        let prepRotation = 0;
+        let prepBW = false;
+        let inputMode = 'none';
+        let toastTimer = null;
+        let rulerVisible = true;
         let currentTranslateLayout = localStorage.getItem(STORAGE_KEY_LAYOUT) || "translate_only";
 
         const pdfInput = document.getElementById('pdfInput');
@@ -667,22 +817,7 @@
         const langTarget = document.getElementById('langTarget');
         const arabicMode = document.getElementById('arabicMode');
 
-        // PWA Install Prompt
-        let deferredPrompt = null;
-        const btnInstallPwa = document.getElementById('btnInstallPwa');
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            btnInstallPwa.classList.remove('hidden');
-        });
-        btnInstallPwa.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            btnInstallPwa.classList.add('hidden');
-        });
-
+        // === UTILITAS UI ===
         function showToast(msg, type = 'info') {
             const el = document.getElementById('toast');
             el.textContent = msg;
@@ -691,16 +826,20 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
         }
+
         function toggleTheme() {
             const html = document.documentElement;
             const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
             html.setAttribute('data-theme', next);
             localStorage.setItem(STORAGE_KEY_THEME, next);
         }
+
         function initRuler() {
             const labels = document.getElementById('rulerLabels');
-            if (labels) labels.innerHTML = Array.from({ length: 22 }, (_, i) => `<span>${i}</span>`).join('');
+            if (!labels) return;
+            labels.innerHTML = Array.from({ length: 22 }, (_, i) => `<span>${i}</span>`).join('');
         }
+
         function toggleRuler() {
             rulerVisible = !rulerVisible;
             const ruler = document.getElementById('paperRuler');
@@ -711,12 +850,17 @@
                 btn.style.color = rulerVisible ? '#10B981' : 'var(--text-primary)';
             }
         }
+
         function applyDocTypography() {
-            targetArea.style.fontFamily = document.getElementById('docFontFamily').value;
-            targetArea.style.fontSize = document.getElementById('docFontSize').value;
-            targetArea.style.color = document.getElementById('docFontColor').value;
+            const font = document.getElementById('docFontFamily').value;
+            const size = document.getElementById('docFontSize').value;
+            const color = document.getElementById('docFontColor').value;
+            targetArea.style.fontFamily = font;
+            targetArea.style.fontSize = size;
+            targetArea.style.color = color;
             saveOutputPrefs();
         }
+
         function saveOutputPrefs() {
             try {
                 localStorage.setItem(STORAGE_KEY_OUTPUT_PREFS, JSON.stringify({
@@ -727,6 +871,7 @@
                 }));
             } catch (e) {}
         }
+
         function loadOutputPrefs() {
             try {
                 const p = JSON.parse(localStorage.getItem(STORAGE_KEY_OUTPUT_PREFS) || "{}");
@@ -737,6 +882,7 @@
                 applyDocTypography();
             } catch (e) {}
         }
+
         function setTranslateLayout(mode) {
             currentTranslateLayout = mode;
             localStorage.setItem(STORAGE_KEY_LAYOUT, mode);
@@ -747,24 +893,33 @@
                 btn.style.color = active ? '#10B981' : 'var(--text-secondary)';
             });
         }
+
         function switchMobileTab(tab) {
-            const src = document.getElementById('panelSource'), res = document.getElementById('panelResult');
-            const btnSrc = document.getElementById('tabBtnSource'), btnRes = document.getElementById('tabBtnResult');
+            const src = document.getElementById('panelSource');
+            const res = document.getElementById('panelResult');
+            const btnSrc = document.getElementById('tabBtnSource');
+            const btnRes = document.getElementById('tabBtnResult');
             if (tab === 'source') {
-                src.classList.remove('mobile-hidden'); res.classList.add('mobile-hidden');
+                src.classList.remove('mobile-hidden');
+                res.classList.add('mobile-hidden');
                 btnSrc.style.cssText = 'background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;';
                 btnRes.style.cssText = '';
             } else {
-                res.classList.remove('mobile-hidden'); src.classList.add('mobile-hidden');
+                res.classList.remove('mobile-hidden');
+                src.classList.add('mobile-hidden');
                 btnRes.style.cssText = 'background: rgba(16,185,129,0.15); border-color: #10B981; color: #10B981;';
                 btnSrc.style.cssText = '';
             }
         }
+
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // === API KEY & MODEL ===
         function getApiKey() { return (localStorage.getItem(STORAGE_KEY_API) || DEFAULT_API_KEY || "").trim(); }
         function getModelName() { return (localStorage.getItem(STORAGE_KEY_MODEL) || DEFAULT_MODEL).trim(); }
         function updateModelBadge() { document.getElementById('activeModelBadge').textContent = getModelName(); }
+
         function openSettingsModal() {
             document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE_KEY_API) || "";
             document.getElementById('modelNameInput').value = getModelName();
@@ -772,22 +927,38 @@
         }
         function resetModelDefault() { document.getElementById('modelNameInput').value = DEFAULT_MODEL; }
         function saveSettings() {
-            localStorage.setItem(STORAGE_KEY_API, document.getElementById('apiKeyInput').value.trim());
+            const key = document.getElementById('apiKeyInput').value.trim();
             const model = document.getElementById('modelNameInput').value.trim() || DEFAULT_MODEL;
+            localStorage.setItem(STORAGE_KEY_API, key);
             localStorage.setItem(STORAGE_KEY_MODEL, model);
-            updateModelBadge(); closeModal('settingsModal');
+            updateModelBadge();
+            closeModal('settingsModal');
             showToast(`Tersimpan! Model: ${model}`, "success");
         }
+
         function updateSourceFont() {
             const lang = langSource.value;
             sourceArea.className = "flex-1 p-4 resize-none outline-none source-font bg-transparent border-none text-sm md:text-base";
-            if (lang === 'ara') { sourceArea.classList.add('font-ara'); arabicMode.classList.remove('hidden'); }
-            else { arabicMode.classList.add('hidden'); sourceArea.classList.add(lang === 'jpn' ? 'font-jpn' : 'font-eng'); }
+            if (lang === 'ara') {
+                sourceArea.classList.add('font-ara');
+                arabicMode.classList.remove('hidden');
+            } else {
+                arabicMode.classList.add('hidden');
+                if (lang === 'jpn') sourceArea.classList.add('font-jpn');
+                else sourceArea.classList.add('font-eng');
+            }
         }
+
+        // === MARGIN, UKURAN KERTAS & OPSI CETAK ===
         function getPrintOptions() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PRINT) || '{"header":"","pageNum":true,"mTop":14,"mBottom":14,"mLeft":14,"mRight":14}'); }
-            catch { return { header: "", pageNum: true, mTop: 14, mBottom: 14, mLeft: 14, mRight: 14 }; }
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY_PRINT) ||
+                    '{"header":"","pageNum":true,"mTop":14,"mBottom":14,"mLeft":14,"mRight":14}');
+            } catch {
+                return { header: "", pageNum: true, mTop: 14, mBottom: 14, mLeft: 14, mRight: 14 };
+            }
         }
+
         function openPrintOptionsModal() {
             const opts = getPrintOptions();
             document.getElementById('printHeaderInput').value = opts.header || "";
@@ -798,44 +969,84 @@
             document.getElementById('marginRight').value = opts.mRight ?? 14;
             openModal('printOptionsModal');
         }
+
         function savePrintOptions() {
-            localStorage.setItem(STORAGE_KEY_PRINT, JSON.stringify({
+            const opts = {
                 header: document.getElementById('printHeaderInput').value.trim(),
                 pageNum: document.getElementById('printPageNumCheck').checked,
                 mTop: Math.max(5, parseInt(document.getElementById('marginTop').value, 10) || 14),
                 mBottom: Math.max(5, parseInt(document.getElementById('marginBottom').value, 10) || 14),
                 mLeft: Math.max(5, parseInt(document.getElementById('marginLeft').value, 10) || 14),
                 mRight: Math.max(5, parseInt(document.getElementById('marginRight').value, 10) || 14)
-            }));
+            };
+            localStorage.setItem(STORAGE_KEY_PRINT, JSON.stringify(opts));
             applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
             closeModal('printOptionsModal');
             showToast("Margin & opsi cetak diterapkan.", "success");
         }
+
         function applyDynamicPageStyle(size) {
             const opts = getPrintOptions();
-            const pageMap = { saku: "105mm 148mm", a5: "A5 portrait", b5: "176mm 250mm", a4: "A4 portrait" };
-            const mT = opts.mTop ?? 14, mB = opts.mBottom ?? 14, mL = opts.mLeft ?? 14, mR = opts.mRight ?? 14;
-            targetArea.style.padding = `${mT}mm ${mR}mm ${mB}mm ${mL}mm`;
-            const hR = opts.header ? `@top-center { content: "${opts.header.replace(/"/g, '\"')}"; font-size: 8.5pt; color: #333; }` : '';
-            const fR = opts.pageNum ? `@bottom-center { content: counter(page); font-size: 9pt; color: #000; }` : '';
-            document.getElementById('dynamicPageStyle').textContent = `@page { size: ${pageMap[size] || "A5 portrait"}; margin: ${mT}mm ${mR}mm ${mB}mm ${mL}mm; ${hR} ${fR} }`;
+            const pageMap = {
+                saku: "105mm 148mm",
+                a5:   "A5 portrait",
+                b5:   "176mm 250mm",
+                a4:   "A4 portrait"
+            };
+            const mTop = opts.mTop ?? 14;
+            const mBottom = opts.mBottom ?? 14;
+            const mLeft = opts.mLeft ?? 14;
+            const mRight = opts.mRight ?? 14;
+
+            targetArea.style.padding = `${mTop}mm ${mRight}mm ${mBottom}mm ${mLeft}mm`;
+
+            const headerRule = opts.header
+                ? `@top-center { content: "${opts.header.replace(/"/g, '\\"')}"; font-size: 8.5pt; color: #333; }`
+                : '';
+            const footerRule = opts.pageNum
+                ? `@bottom-center { content: counter(page); font-size: 9pt; color: #000; }`
+                : '';
+
+            document.getElementById('dynamicPageStyle').textContent =
+                `@page { size: ${pageMap[size] || "A5 portrait"}; margin: ${mTop}mm ${mRight}mm ${mBottom}mm ${mLeft}mm; ${headerRule} ${footerRule} }`;
         }
+
         function changePaperSize(size) {
             targetArea.classList.remove('paper-saku', 'paper-a5', 'paper-b5', 'paper-a4');
             targetArea.classList.add('paper-' + size);
             const ruler = document.getElementById('paperRuler');
-            if (ruler) { ruler.classList.remove('paper-saku', 'paper-a5', 'paper-b5', 'paper-a4'); ruler.classList.add('paper-' + size); }
+            if (ruler) {
+                ruler.classList.remove('paper-saku', 'paper-a5', 'paper-b5', 'paper-a4');
+                ruler.classList.add('paper-' + size);
+            }
             applyDynamicPageStyle(size);
         }
-        function execEdit(cmd, val = null) { targetArea.focus(); document.execCommand(cmd, false, val); saveDraft(); }
+
+        // === TOOLBAR EDIT MINI ===
+        function execEdit(cmd, val = null) {
+            targetArea.focus();
+            document.execCommand(cmd, false, val);
+            saveDraft();
+        }
+
         function removePageMarkers() {
             const markers = targetArea.querySelectorAll('.doc-page-marker');
             if (!markers.length) return showToast("Tidak ada penanda halaman.");
-            markers.forEach(m => m.remove()); saveDraft();
+            markers.forEach(m => m.remove());
+            saveDraft();
             showToast(`${markers.length} penanda halaman dihapus.`, "success");
         }
-        function openImagePrepModal() { if (!rawLoadedImage) return; renderPrepCanvas(); openModal('imagePrepModal'); }
-        function rotatePrepImage(deg) { prepRotation = (prepRotation + deg + 360) % 360; renderPrepCanvas(); }
+
+        // === OLAH FOTO (PUTAR, KONTRAS, B&W) ===
+        function openImagePrepModal() {
+            if (!rawLoadedImage) return;
+            renderPrepCanvas();
+            openModal('imagePrepModal');
+        }
+        function rotatePrepImage(deg) {
+            prepRotation = (prepRotation + deg + 360) % 360;
+            renderPrepCanvas();
+        }
         function togglePrepBW() {
             prepBW = !prepBW;
             const btn = document.getElementById('btnToggleBW');
@@ -844,38 +1055,66 @@
             renderPrepCanvas();
         }
         function resetPrepImage() {
-            prepRotation = 0; prepBW = false;
+            prepRotation = 0;
+            prepBW = false;
             document.getElementById('prepContrast').value = 100;
             document.getElementById('prepBrightness').value = 100;
             const btn = document.getElementById('btnToggleBW');
-            btn.style.borderColor = 'var(--border-subtle)'; btn.style.color = 'var(--text-primary)';
+            btn.style.borderColor = 'var(--border-subtle)';
+            btn.style.color = 'var(--text-primary)';
             renderPrepCanvas();
         }
         function renderPrepCanvas() {
             if (!rawLoadedImage) return;
-            const canvas = document.getElementById('prepCanvas'), ctx = canvas.getContext('2d');
-            const contrast = document.getElementById('prepContrast').value, bright = document.getElementById('prepBrightness').value;
+            const canvas = document.getElementById('prepCanvas');
+            const ctx = canvas.getContext('2d');
+            const contrast = document.getElementById('prepContrast').value;
+            const bright = document.getElementById('prepBrightness').value;
             document.getElementById('contrastVal').textContent = contrast + '%';
             document.getElementById('brightVal').textContent = bright + '%';
-            const rotated = prepRotation % 180 !== 0, maxDim = 1600;
-            let w = rawLoadedImage.width, h = rawLoadedImage.height;
-            if (Math.max(w, h) > maxDim) { const r = maxDim / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
-            canvas.width = rotated ? h : w; canvas.height = rotated ? w : h;
-            ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((prepRotation * Math.PI) / 180);
+
+            const rotated = prepRotation % 180 !== 0;
+            const maxDim = 1600;
+            let w = rawLoadedImage.width;
+            let h = rawLoadedImage.height;
+            if (Math.max(w, h) > maxDim) {
+                const ratio = maxDim / Math.max(w, h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            canvas.width = rotated ? h : w;
+            canvas.height = rotated ? w : h;
+
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((prepRotation * Math.PI) / 180);
             ctx.filter = `${prepBW ? 'grayscale(100%) ' : ''}contrast(${contrast}%) brightness(${bright}%)`;
-            ctx.drawImage(rawLoadedImage, -w / 2, -h / 2, w, h); ctx.restore();
+            ctx.drawImage(rawLoadedImage, -w / 2, -h / 2, w, h);
+            ctx.restore();
         }
         function applyPrepImage() {
-            preparedImageDataUrl = document.getElementById('prepCanvas').toDataURL('image/jpeg', 0.88);
-            closeModal('imagePrepModal'); enableScanButton(); showToast("Foto siap di-scan!", "success");
+            const canvas = document.getElementById('prepCanvas');
+            preparedImageDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            closeModal('imagePrepModal');
+            enableScanButton();
+            showToast("Foto siap di-scan!", "success");
         }
+
+        // === AUTO-SAVE DRAF ===
         function saveDraft() {
-            try { localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify({ source: sourceArea.value, result: targetArea.innerHTML, instr: customInstructionsInput.value })); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify({
+                    source: sourceArea.value,
+                    result: targetArea.innerHTML,
+                    instr: customInstructionsInput.value
+                }));
+            } catch (e) {}
         }
         function loadDraft() {
             try {
-                const d = JSON.parse(localStorage.getItem(STORAGE_KEY_DRAFT) || "null");
-                if (!d) return;
+                const raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+                if (!raw) return;
+                const d = JSON.parse(raw);
                 if (d.source) sourceArea.value = d.source;
                 if (d.result && !d.result.includes('Hasil teks dengan outline')) targetArea.innerHTML = d.result;
                 if (d.instr) customInstructionsInput.value = d.instr;
@@ -884,9 +1123,16 @@
         function clearWorkspace() {
             sourceArea.value = "";
             targetArea.innerHTML = '<div class="text-center text-gray-400 mt-12 select-none pointer-events-none"><p class="font-serif italic text-sm mb-3">"Hasil teks dengan outline, heading, dan subheading rapi akan tampil di sini."</p></div>';
-            customInstructionsInput.value = ""; localStorage.removeItem(STORAGE_KEY_DRAFT); showToast("Lembar kerja dibersihkan.");
+            customInstructionsInput.value = "";
+            localStorage.removeItem(STORAGE_KEY_DRAFT);
+            showToast("Lembar kerja dibersihkan.");
         }
-        function getHistory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]"); } catch { return []; } }
+
+        // === RIWAYAT SCAN ===
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]"); }
+            catch { return []; }
+        }
         function updateHistoryBadge() { document.getElementById('historyBadge').textContent = getHistory().length; }
         function saveToHistory(title, sourceText, htmlResult) {
             const list = getHistory();
@@ -895,87 +1141,226 @@
                 date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
                 title: (title || "Hasil Scan").substring(0, 60),
                 lang: langSource.value + " → " + langTarget.value,
-                source: sourceText, html: htmlResult
+                source: sourceText,
+                html: htmlResult
             });
             localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 25)));
             updateHistoryBadge();
         }
-        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
         function openHistoryModal() {
+            const container = document.getElementById('historyList');
             const list = getHistory();
-            document.getElementById('historyList').innerHTML = list.length === 0
+            container.innerHTML = list.length === 0
                 ? '<p class="text-xs text-sec text-center py-8">Belum ada riwayat hasil scan.</p>'
                 : list.map(item => `
                     <div class="p-3 rounded-lg bg-app border border-theme flex flex-col gap-1.5">
                         <div class="flex items-start justify-between gap-2">
-                            <div><div class="text-xs font-bold">${escapeHtml(item.title)}</div><div class="text-[10px] text-sec">${escapeHtml(item.date)} • ${escapeHtml(item.lang)}</div></div>
+                            <div>
+                                <div class="text-xs font-bold">${escapeHtml(item.title)}</div>
+                                <div class="text-[10px] text-sec">${escapeHtml(item.date)} • ${escapeHtml(item.lang)}</div>
+                            </div>
                             <button onclick="deleteHistoryItem(${item.id})" class="text-[11px] text-red-400 hover:underline shrink-0">Hapus</button>
                         </div>
-                        <div class="flex justify-end"><button onclick="loadHistoryItem(${item.id})" class="px-2.5 py-1 rounded text-[11px] font-semibold text-white" style="background: #10B981;">Muat Kembali</button></div>
-                    </div>`).join('');
+                        <div class="flex justify-end">
+                            <button onclick="loadHistoryItem(${item.id})" class="px-2.5 py-1 rounded text-[11px] font-semibold text-white" style="background: #10B981;">Muat Kembali</button>
+                        </div>
+                    </div>
+                `).join('');
             openModal('historyModal');
         }
         function loadHistoryItem(id) {
             const item = getHistory().find(x => x.id === id);
             if (!item) return;
-            sourceArea.value = item.source || ""; targetArea.innerHTML = item.html || "";
-            saveDraft(); closeModal('historyModal'); switchMobileTab('result');
+            sourceArea.value = item.source || "";
+            targetArea.innerHTML = item.html || "";
+            saveDraft();
+            closeModal('historyModal');
+            switchMobileTab('result');
             showToast("Riwayat berhasil dimuat.", "success");
         }
-        function deleteHistoryItem(id) { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(getHistory().filter(x => x.id !== id))); updateHistoryBadge(); openHistoryModal(); }
-        function clearAllHistory() { localStorage.removeItem(STORAGE_KEY_HISTORY); updateHistoryBadge(); openHistoryModal(); showToast("Semua riwayat dihapus."); }
+        function deleteHistoryItem(id) {
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(getHistory().filter(x => x.id !== id)));
+            updateHistoryBadge();
+            openHistoryModal();
+        }
+        function clearAllHistory() {
+            localStorage.removeItem(STORAGE_KEY_HISTORY);
+            updateHistoryBadge();
+            openHistoryModal();
+            showToast("Semua riwayat dihapus.");
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        // === PENANGANAN FILE ===
         function resetInputs() {
-            pdfDoc = null; imageFile = null; preparedImageDataUrl = null; rawLoadedImage = null; inputMode = 'none';
-            btnScan.disabled = true; btnScan.classList.add('opacity-50', 'cursor-not-allowed'); btnEditImage.classList.add('hidden');
-            ocrIndicator.textContent = "Menunggu file"; ocrIndicator.style.color = "#F97316";
+            pdfDoc = null;
+            imageFile = null;
+            preparedImageDataUrl = null;
+            rawLoadedImage = null;
+            inputMode = 'none';
+            btnScan.disabled = true;
+            btnScan.classList.add('opacity-50', 'cursor-not-allowed');
+            btnEditImage.classList.add('hidden');
+            ocrIndicator.textContent = "Menunggu file";
+            ocrIndicator.style.color = "#F97316";
         }
         function enableScanButton() {
-            btnScan.disabled = false; btnScan.classList.remove('opacity-50', 'cursor-not-allowed');
-            ocrIndicator.textContent = "Siap Scan"; ocrIndicator.style.color = "#10B981";
+            btnScan.disabled = false;
+            btnScan.classList.remove('opacity-50', 'cursor-not-allowed');
+            ocrIndicator.textContent = "Siap Scan";
+            ocrIndicator.style.color = "#10B981";
         }
-        pdfInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            resetInputs(); inputMode = 'pdf';
-            const reader = new FileReader();
-            reader.onload = async function () {
-                try {
-                    if (typeof pdfjsLib === 'undefined') throw new Error("Library PDF.js belum termuat.");
-                    pdfDoc = await pdfjsLib.getDocument(new Uint8Array(this.result)).promise;
-                    fileNameDisplay.textContent = file.name; pageInput.value = "1"; pageInput.disabled = false;
-                    enableScanButton(); showToast(`PDF siap (${pdfDoc.numPages} hal). Tekan SCAN.`, "success");
-                } catch (err) { showToast("Gagal memuat PDF: " + err.message, "error"); }
-            };
-            reader.readAsArrayBuffer(file);
-        });
-        camInput.addEventListener('change', (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            resetInputs(); inputMode = 'image'; imageFile = file;
-            fileNameDisplay.textContent = "Foto"; pageInput.value = "-"; pageInput.disabled = true;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => { rawLoadedImage = img; resetPrepImage(); btnEditImage.classList.remove('hidden'); enableScanButton(); openImagePrepModal(); };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
+
+        // === HANDLER TERPUSAT PDF & GAMBAR ===
+function handlePdfFile(file) {
+    if (!file) return;
+    resetInputs();
+    inputMode = 'pdf';
+    const reader = new FileReader();
+    reader.onload = async function () {
+        try {
+            if (typeof pdfjsLib === 'undefined') throw new Error("Library PDF.js belum termuat.");
+            pdfDoc = await pdfjsLib.getDocument(new Uint8Array(this.result)).promise;
+            fileNameDisplay.textContent = file.name;
+            pageInput.value = "1";
+            pageInput.disabled = false;
+            enableScanButton();
+            showToast(`PDF siap (${pdfDoc.numPages} hal). Tekan SCAN.`, "success");
+        } catch (err) {
+            showToast("Gagal memuat PDF: " + err.message, "error");
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function handleImageFile(file, label = "Foto") {
+    if (!file) return;
+    resetInputs();
+    inputMode = 'image';
+    imageFile = file;
+    fileNameDisplay.textContent = file.name || label;
+    pageInput.value = "-";
+    pageInput.disabled = true;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+            rawLoadedImage = img;
+            resetPrepImage();
+            btnEditImage.classList.remove('hidden');
+            enableScanButton();
+            openImagePrepModal();
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function processIncomingFile(file) {
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isImg = file.type.startsWith('image/');
+    if (isPdf) {
+        handlePdfFile(file);
+    } else if (isImg) {
+        handleImageFile(file, file.name || "Gambar");
+    } else {
+        showToast("Format tidak didukung. Gunakan file PDF atau gambar.", "error");
+    }
+}
+
+pdfInput.addEventListener('change', (e) => {
+    handlePdfFile(e.target.files[0]);
+    e.target.value = '';
+});
+
+camInput.addEventListener('change', (e) => {
+    handleImageFile(e.target.files[0], "Foto");
+    e.target.value = '';
+});
+
+// === DRAG & DROP FILE (SELURUH LAYAR) ===
+const dropOverlay = document.getElementById('dropOverlay');
+let dragCounter = 0;
+
+window.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+    e.preventDefault();
+    dragCounter++;
+    dropOverlay.classList.remove('hidden');
+});
+
+window.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+    e.preventDefault();
+});
+
+window.addEventListener('dragleave', (e) => {
+    if (dragCounter > 0) dragCounter--;
+    if (dragCounter === 0) dropOverlay.classList.add('hidden');
+});
+
+window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragCounter = 0;
+    dropOverlay.classList.add('hidden');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) processIncomingFile(file);
+});
+
+// === PASTE IMAGE (CTRL+V) ===
+window.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+        if (item.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (file) {
+                handleImageFile(file, "Clipboard");
+                showToast("Gambar dari clipboard berhasil dimuat.", "success");
+            }
+            return;
+        }
+    }
+});
+
         function parsePageRange(str, max) {
             const pages = new Set();
             for (const raw of String(str).split(',')) {
-                const part = raw.trim(); if (!part) continue;
+                const part = raw.trim();
+                if (!part) continue;
                 if (part.includes('-')) {
                     const [s, e] = part.split('-').map(n => parseInt(n.trim(), 10));
-                    if (!isNaN(s) && !isNaN(e)) for (let i = Math.max(1, s); i <= Math.min(max, e); i++) pages.add(i);
-                } else { const num = parseInt(part, 10); if (!isNaN(num) && num >= 1 && num <= max) pages.add(num); }
+                    if (!isNaN(s) && !isNaN(e)) {
+                        for (let i = Math.max(1, s); i <= Math.min(max, e); i++) pages.add(i);
+                    }
+                } else {
+                    const num = parseInt(part, 10);
+                    if (!isNaN(num) && num >= 1 && num <= max) pages.add(num);
+                }
             }
             return Array.from(pages).sort((a, b) => a - b);
         }
+
+        // === PEMANGGILAN GEMINI AMAN ===
         async function callGemini(parts, temperature = 0.0) {
-            const key = getApiKey(), model = getModelName();
-            if (!key) { openSettingsModal(); throw new Error("API Key Gemini belum diisi."); }
+            const key = getApiKey();
+            const model = getModelName();
+            if (!key) {
+                openSettingsModal();
+                throw new Error("API Key Gemini belum diisi.");
+            }
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature } })
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts }],
+                    generationConfig: { temperature }
+                })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
@@ -983,16 +1368,27 @@
             if (!text) throw new Error("Respons AI kosong.");
             return text;
         }
+
+        // === 1. PROSES OCR VERBATIM ===
         async function performOCR() {
             if (inputMode === 'none') return;
-            if (!getApiKey()) { openSettingsModal(); return showToast("Isi API Key Gemini terlebih dahulu.", "error"); }
-            ocrProgress.classList.remove('hidden'); btnScan.disabled = true; sourceArea.value = "";
+            if (!getApiKey()) {
+                openSettingsModal();
+                showToast("Isi API Key Gemini terlebih dahulu.", "error");
+                return;
+            }
+
+            ocrProgress.classList.remove('hidden');
+            btnScan.disabled = true;
+            sourceArea.value = "";
             const selectedLang = langSource.value;
+
             let arabicRule = "3. Keep exact letters and visible harakat.";
             if (selectedLang === 'ara') {
                 if (arabicMode.value === 'gundul') arabicRule = "3. Output unvocalized Arabic (remove harakat/tashkeel).";
                 else if (arabicMode.value === 'punct') arabicRule = "3. Keep exact Arabic words and harakat, neatly standardize Arabic punctuation (، ؛ ؟).";
             }
+
             const ocrPrompt = `ROLE: Strict Verbatim OCR Engine.
 LANG: ${selectedLang === 'ara' ? 'Arabic' : selectedLang === 'jpn' ? 'Japanese' : 'Latin'}.
 RULES:
@@ -1001,63 +1397,109 @@ RULES:
 ${arabicRule}
 4. If a word is unreadable, write [?].
 5. Output plain text only (no markdown code fences).`;
+
             try {
                 let textResult = "";
                 if (inputMode === 'pdf') {
                     const pagesToScan = parsePageRange(pageInput.value, pdfDoc.numPages);
-                    if (!pagesToScan.length) throw new Error("Rentang halaman tidak valid.");
+                    if (pagesToScan.length === 0) throw new Error("Rentang halaman tidak valid.");
+
                     const batchSize = 2;
                     for (let i = 0; i < pagesToScan.length; i += batchSize) {
                         const batch = pagesToScan.slice(i, i + batchSize);
                         ocrProgressBar.style.width = `${Math.round((i / pagesToScan.length) * 100)}%`;
                         loadingTitle.textContent = `Memindai Hal ${batch.join(', ')}...`;
                         ocrStatusText.textContent = `Batch ${Math.floor(i / batchSize) + 1} (${i + 1}/${pagesToScan.length})`;
+
                         const results = await Promise.all(batch.map(async (pageNum) => {
                             const page = await pdfDoc.getPage(pageNum);
                             const viewport = page.getViewport({ scale: 2.2 });
                             const canvas = document.createElement('canvas');
-                            canvas.width = viewport.width; canvas.height = viewport.height;
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
                             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
                             const base64Data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
-                            return { pageNum, txt: (await callGemini([{ text: ocrPrompt }, { inlineData: { mimeType: "image/jpeg", data: base64Data } }], 0.0)).trim() };
+                            const txt = await callGemini([
+                                { text: ocrPrompt },
+                                { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                            ], 0.0);
+                            return { pageNum, txt: txt.trim() };
                         }));
+
                         results.sort((a, b) => a.pageNum - b.pageNum);
                         results.forEach(r => { textResult += `--- [Hal ${r.pageNum}] ---\n${r.txt}\n\n`; });
-                        sourceArea.value = textResult; sourceArea.scrollTop = sourceArea.scrollHeight;
+                        sourceArea.value = textResult;
+                        sourceArea.scrollTop = sourceArea.scrollHeight;
                     }
                 } else if (inputMode === 'image') {
-                    loadingTitle.textContent = "Memindai Foto..."; ocrProgressBar.style.width = "55%";
+                    loadingTitle.textContent = "Memindai Foto...";
+                    ocrProgressBar.style.width = "55%";
                     const dataUrl = preparedImageDataUrl || await new Promise((resolve, reject) => {
-                        const r = new FileReader(); r.onload = e => resolve(e.target.result); r.onerror = reject; r.readAsDataURL(imageFile);
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(imageFile);
                     });
-                    sourceArea.value = (await callGemini([{ text: ocrPrompt }, { inlineData: { mimeType: dataUrl.split(';')[0].split(':')[1], data: dataUrl.split(',')[1] } }], 0.0)).trim();
+                    const mimeType = dataUrl.split(';')[0].split(':')[1];
+                    const base64Data = dataUrl.split(',')[1];
+                    sourceArea.value = (await callGemini([
+                        { text: ocrPrompt },
+                        { inlineData: { mimeType, data: base64Data } }
+                    ], 0.0)).trim();
                 }
-                ocrProgressBar.style.width = "100%"; ocrIndicator.textContent = "Selesai"; ocrIndicator.style.color = "#10B981";
-                saveDraft(); showToast("Scan verbatim selesai!", "success");
+
+                ocrProgressBar.style.width = "100%";
+                ocrIndicator.textContent = "Selesai";
+                ocrIndicator.style.color = "#10B981";
+                saveDraft();
+                showToast("Scan verbatim selesai!", "success");
             } catch (err) {
-                ocrIndicator.textContent = "Gagal"; ocrIndicator.style.color = "#EF4444";
+                ocrIndicator.textContent = "Gagal";
+                ocrIndicator.style.color = "#EF4444";
                 showToast("Scan gagal: " + err.message, "error");
-            } finally { setTimeout(() => ocrProgress.classList.add('hidden'), 400); btnScan.disabled = false; }
+            } finally {
+                setTimeout(() => ocrProgress.classList.add('hidden'), 400);
+                btnScan.disabled = false;
+            }
         }
+
+        // === 2. EDITOR & FORMAT OUTLINE PROFESIONAL ===
         async function translateText() {
             const text = sourceArea.value.trim();
             if (!text) return showToast("Teks sumber masih kosong.", "error");
-            if (!getApiKey()) { openSettingsModal(); return showToast("Isi API Key Gemini terlebih dahulu.", "error"); }
-            const srcLangCode = langSource.value, tgtLangName = langTarget.value;
+            if (!getApiKey()) {
+                openSettingsModal();
+                return showToast("Isi API Key Gemini terlebih dahulu.", "error");
+            }
+
+            const srcLangCode = langSource.value;
+            const tgtLangName = langTarget.value;
             const customInstructions = customInstructionsInput.value.trim();
             const outputHarakat = document.getElementById('outputArabicHarakat').value;
-            document.getElementById('aiLoader').classList.remove('hidden'); switchMobileTab('result');
+
+            document.getElementById('aiLoader').classList.remove('hidden');
+            switchMobileTab('result');
             targetArea.innerHTML = `<p style="text-align:center;color:#64748B;padding-top:32px;">Menyusun outline, heading & layout profesional...</p>`;
-            const islamicRule = srcLangCode === 'ara' ? 'ISLAMIC TEXT RULE: Preserve Arabic terms accurately. Use <div class="doc-quote islamic"> for standalone Quranic verses or Hadith.' : '';
+
+            const islamicRule = srcLangCode === 'ara'
+                ? 'ISLAMIC TEXT RULE: Preserve Arabic terms accurately. Use <div class="doc-quote islamic"> for standalone Quranic verses or Hadith.'
+                : '';
+
             let harakatRule = '';
             if (srcLangCode === 'ara' || tgtLangName.includes('Arabic')) {
-                if (outputHarakat === 'non_harakat') harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITHOUT harakat/tashkeel (gundul).';
-                else if (outputHarakat === 'full_harakat') harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITH complete, accurate harakat/tashkeel.';
-                else harakatRule = 'ARABIC OUTPUT RULE: Keep Arabic harakat exactly as in the source text.';
+                if (outputHarakat === 'non_harakat') {
+                    harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITHOUT harakat/tashkeel (gundul).';
+                } else if (outputHarakat === 'full_harakat') {
+                    harakatRule = 'ARABIC OUTPUT RULE: Output Arabic text WITH complete, accurate harakat/tashkeel.';
+                } else {
+                    harakatRule = 'ARABIC OUTPUT RULE: Keep Arabic harakat exactly as in the source text.';
+                }
             }
+
             const taskRule = tgtLangName === 'Original'
                 ? `TASK: Clean OCR line breaks/typos and structure into a professional outline WITHOUT translating. Keep the exact language (${srcLangCode}).`
                 : `TASK: Faithfully translate from ${srcLangCode} to ${tgtLangName} and structure into a professional book outline.`;
+
             const srcClass = srcLangCode === 'ara' ? 'ara' : 'lat';
             let layoutRule = '';
             if (tgtLangName === 'Original') {
@@ -1068,9 +1510,11 @@ For EACH paragraph/item, wrap strictly in:
 <div class="doc-bilingual-block">
   <span class="doc-bilingual-src ${srcClass}">[exact original ${srcLangCode} text]</span>
   <span class="doc-bilingual-trans">[faithful ${tgtLangName} translation]</span>
-</div>`;
+</div>
+Keep headings/subheadings clearly above the blocks.`;
             } else if (currentTranslateLayout === 'side_by_side') {
                 layoutRule = `FORMAT: BILINGUAL 2-COLUMN TABLE.
+Use a single table per section:
 <table class="doc-bilingual-table">
   <thead><tr><th>Teks Asal</th><th>Terjemahan</th></tr></thead>
   <tbody>
@@ -1085,6 +1529,12 @@ EXCEPTION FOR DALIL (MANDATORY): Whenever the text contains a Quranic verse (aya
   <span class="quote-translation">[faithful ${tgtLangName} translation]</span>
 </div>`;
             }
+
+             const honorificRule = `MANDATORY ISLAMIC HONORIFIC SYMBOLS:
+- Whenever the name "Allah" / "Alloh" / "الله" appears, ALWAYS append the Arabic honorific symbol ﷻ (e.g., Allah ﷻ or الله ﷻ).
+- Whenever the name of Prophet Muhammad (Nabi Muhammad / Rasulullah / محمد / رسول الله) appears, ALWAYS append the Arabic honorific symbol ﷺ (e.g., Nabi Muhammad ﷺ, Rasulullah ﷺ, محمد ﷺ, رسول الله ﷺ).
+- Do NOT abbreviate them to "SAW" or "SWT" — ALWAYS use the actual Arabic calligraphy symbols ﷺ and ﷻ.`;
+
             const prompt = `ROLE: Strict Book Editor & Typesetter (ZERO HALLUCINATION).
 ${taskRule}
 ${layoutRule}
@@ -1094,69 +1544,124 @@ STRICT ANTI-HALLUCINATION RULES:
 1. ONLY use information explicitly present in the INPUT TEXT below.
 2. Do NOT add new facts, commentary, conclusions, references, verses, or examples.
 3. Do NOT drop/omit important sentences from the source.
-4. Preserve page markers like --- [Hal X] --- as <p class="doc-page-marker">Halaman X</p> if present.
+4. Keep headings/subheadings strictly faithful to the source text.
+5. Preserve page markers like --- [Hal X] --- as <p class="doc-page-marker">Halaman X</p> if present.
 
 HTML STRUCTURE ONLY (NO MARKDOWN FENCES, NO ** OR #):
-- <h2 class="doc-title">Judul Utama</h2>
-- <h3 class="doc-heading">Judul Bab / Bagian</h3>
-- <h4 class="doc-subheading">Subjudul</h4>
-- <p class="doc-p">Isi paragraf...</p>
-- <ul class="doc-list"><li>...</li></ul>
+- Main Title: <h2 class="doc-title">Judul Utama</h2>
+- Section Heading: <h3 class="doc-heading">Judul Bab / Bagian</h3>
+- Subheading: <h4 class="doc-subheading">Subjudul / Poin Utama</h4>
+- Body Paragraph: <p class="doc-p">Isi paragraf...</p>
+- Lists: <ul class="doc-list"><li>...</li></ul> or <ol class="doc-list"><li>...</li></ol>
+- Quotes/Dalil: <div class="doc-quote ${srcLangCode === 'ara' ? 'islamic' : ''}"><span class="quote-source-text ${srcLangCode}">Teks asli</span><span class="quote-translation">Terjemah/konteks</span></div>
 
 ${islamicRule}
+${honorificRule}
 ${customInstructions ? 'ADDITIONAL USER INSTRUCTION: ' + customInstructions : ''}
 
 INPUT TEXT:
 ${text}`;
+
             try {
                 const raw = await callGemini([{ text: prompt }], 0.1);
-                let cleanHtml = raw.replace(/```html|```/g, '').trim().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
-                targetArea.innerHTML = cleanHtml; saveDraft();
+                let cleanHtml = raw.replace(/```html|```/g, '').trim();
+                cleanHtml = cleanHtml.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+                targetArea.innerHTML = cleanHtml;
+                saveDraft();
+
                 const titleEl = targetArea.querySelector('.doc-title, .doc-heading, h2, h3, h4');
                 saveToHistory(titleEl ? titleEl.textContent.trim() : text.slice(0, 48), text, cleanHtml);
                 showToast("Outline siap cetak & tersimpan di riwayat!", "success");
             } catch (err) {
                 targetArea.innerHTML = `<p style="color:#DC2626;padding:16px;">Gagal memproses AI: ${escapeHtml(err.message)}</p>`;
                 showToast("Gagal memproses: " + err.message, "error");
-            } finally { document.getElementById('aiLoader').classList.add('hidden'); }
+            } finally {
+                document.getElementById('aiLoader').classList.add('hidden');
+            }
         }
+
+        // === 3. SALIN TEKS BERSIH, SALIN HTML, WORD (.DOC) & CETAK PDF ===
         async function copyPlainText() {
             const plain = targetArea.innerText.replace(/\*\*|###|##|#/g, '').trim();
             if (!plain) return showToast("Belum ada hasil untuk disalin.", "error");
-            try { await navigator.clipboard.writeText(plain); showToast("Teks bersih disalin!", "success"); }
-            catch { showToast("Gagal menyalin otomatis.", "error"); }
+            try {
+                await navigator.clipboard.writeText(plain);
+                showToast("Teks bersih disalin!", "success");
+            } catch {
+                showToast("Gagal menyalin otomatis. Pilih teks secara manual.", "error");
+            }
         }
+
         async function copyRawHtml() {
+            const html = targetArea.innerHTML.trim();
             if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk disalin.", "error");
-            try { await navigator.clipboard.writeText(targetArea.innerHTML.trim()); showToast("Kode HTML disalin!", "success"); }
-            catch { showToast("Gagal menyalin HTML.", "error"); }
+            try {
+                await navigator.clipboard.writeText(html);
+                showToast("Kode HTML disalin!", "success");
+            } catch {
+                showToast("Gagal menyalin HTML.", "error");
+            }
         }
+
         function exportToWord() {
+            const content = targetArea.innerHTML;
             if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk diekspor.", "error");
-            const sf = document.getElementById('docFontFamily').value, ss = document.getElementById('docFontSize').value, sc = document.getElementById('docFontColor').value;
-            const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Kutuby Scany</title><style>body{font-family:${sf};font-size:${ss};color:${sc};line-height:1.6;}.doc-title{text-align:center;font-size:15pt;font-weight:bold;text-transform:uppercase;border-bottom:1.5pt solid #000;padding-bottom:6pt;margin-bottom:12pt;}.doc-heading,h3{font-size:12.5pt;font-weight:bold;border-bottom:0.75pt solid #000;padding-bottom:3pt;margin-top:14pt;margin-bottom:6pt;}.doc-subheading,h4{font-size:11pt;font-weight:bold;margin-top:10pt;margin-bottom:4pt;}.doc-p,p{text-align:justify;text-indent:0.75cm;margin-bottom:8pt;}.doc-quote.islamic{border-right:3pt solid #10b981;padding:8pt 12pt;margin:10pt 0;background:#f8f8f8;}.quote-source-text.ara{font-family:'Traditional Arabic',serif;font-size:18pt;direction:rtl;text-align:right;display:block;}.doc-bilingual-table{width:100%;border-collapse:collapse;margin:8pt 0;}.doc-bilingual-table th,.doc-bilingual-table td{border:0.75pt solid #000;padding:6pt 8pt;vertical-align:top;width:50%;}.doc-bilingual-table td.ara{font-family:'Traditional Arabic',serif;font-size:15pt;direction:rtl;text-align:right;}</style></head><body>${targetArea.innerHTML}</body></html>`;
+            const selectedFont = document.getElementById('docFontFamily').value;
+            const selectedSize = document.getElementById('docFontSize').value;
+            const selectedColor = document.getElementById('docFontColor').value;
+            const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Kutuby Scany</title>
+<style>
+  body { font-family: ${selectedFont}; font-size: ${selectedSize}; color: ${selectedColor}; line-height: 1.6; }
+  .doc-title { text-align: center; font-size: 15pt; font-weight: bold; text-transform: uppercase; border-bottom: 1.5pt solid #000; padding-bottom: 6pt; margin-bottom: 12pt; }
+  .doc-heading, h3 { font-size: 12.5pt; font-weight: bold; border-bottom: 0.75pt solid #000; padding-bottom: 3pt; margin-top: 14pt; margin-bottom: 6pt; }
+  .doc-subheading, .doc-subtitle, h4 { font-size: 11pt; font-weight: bold; margin-top: 10pt; margin-bottom: 4pt; }
+  .doc-p, p { text-align: justify; text-indent: 0.75cm; margin-bottom: 8pt; }
+  .doc-page-marker { text-align: center; font-size: 9pt; color: #444; text-indent: 0; border-top: 0.5pt dashed #999; padding-top: 4pt; margin-top: 10pt; }
+  .doc-quote { border-left: 3pt solid #000; padding: 8pt 12pt; margin: 10pt 0; background: #f8f8f8; }
+  .doc-quote.islamic { border-left: none; border-right: 3pt solid #10b981; }
+  .quote-source-text.ara { font-family: 'Traditional Arabic', serif; font-size: 18pt; direction: rtl; text-align: right; display: block; }
+  .quote-translation { display: block; font-size: 11pt; margin-top: 4pt; }
+  .doc-bilingual-block { border: 0.75pt solid #cbd5e1; padding: 8pt 10pt; margin: 8pt 0; }
+  .doc-bilingual-src { display: block; font-weight: bold; border-bottom: 0.5pt dashed #94a3b8; padding-bottom: 4pt; margin-bottom: 4pt; }
+  .doc-bilingual-src.ara { font-family: 'Traditional Arabic', serif; font-size: 16pt; direction: rtl; text-align: right; }
+  .doc-bilingual-src.lat { font-style: italic; }
+  .doc-bilingual-trans { display: block; text-align: justify; }
+  .doc-bilingual-table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+  .doc-bilingual-table th, .doc-bilingual-table td { border: 0.75pt solid #000; padding: 6pt 8pt; vertical-align: top; width: 50%; }
+  .doc-bilingual-table td.ara { font-family: 'Traditional Arabic', serif; font-size: 15pt; direction: rtl; text-align: right; }
+</style></head><body>${content}</body></html>`;
+
             const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `kutuby-scany-${new Date().toISOString().slice(0, 10)}.doc`;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kutuby-scany-${new Date().toISOString().slice(0, 10)}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
             showToast("File Word (.doc) diunduh!", "success");
         }
+
         function printPDF() {
             if (!targetArea.innerText.trim()) return showToast("Belum ada hasil untuk dicetak.", "error");
             applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
             window.print();
         }
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
+
+        // === INIT ===
         (function init() {
             const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
             if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-            initRuler(); updateModelBadge(); updateSourceFont(); setTranslateLayout(currentTranslateLayout);
-            loadOutputPrefs(); applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
-            updateHistoryBadge(); loadDraft();
+            initRuler();
+            updateModelBadge();
+            updateSourceFont();
+            setTranslateLayout(currentTranslateLayout);
+            loadOutputPrefs();
+            applyDynamicPageStyle(document.getElementById('paperSizeSelect').value);
+            updateHistoryBadge();
+            loadDraft();
         })();
     </script>
 </body>
